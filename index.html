@@ -531,12 +531,21 @@ body,body[data-land],body[data-land]:not([data-land="0"]),#studio #stage,body[da
 #studio #giftStudio #editorBox #boxCaption{justify-content:center;text-align:center;width:100%;gap:12px;font-size:18px;line-height:1.2;color:#a7406b;letter-spacing:0}
 #boxCaption:before,#boxCaption:after{content:'';height:1px;width:38px;background:linear-gradient(90deg,transparent,#df8fb0)}
 #boxCaption:after{transform:scaleX(-1)}
-main.received26 #makeNew{display:block;position:absolute;top:max(9px,env(safe-area-inset-top));left:0;right:0;margin-inline:auto;width:max-content;z-index:6;padding:7px 15px;font:15px/1.2 q,system-ui;white-space:nowrap;background:linear-gradient(#fffdfa,#ffe1ec);color:#9b3864;box-shadow:0 3px #db96b780,0 0 12px #ffa4cf44}
-main.received26 header{top:max(56px,calc(env(safe-area-inset-top) + 47px),6.8%)}
-main.received26 #writeBtn{top:max(9px,env(safe-area-inset-top));left:2%;padding:7px 10px;font:14px/1.2 q,system-ui}
-@media(max-width:390px){main.received26 #writeBtn{font-size:12px;padding:8px 6px}main.received26 #makeNew{padding:7px 11px;font-size:14px}}
-@media(max-height:760px){main.received26 header h1{font-size:min(6.3vh,12vw);margin:3px 0}main.received26 header em{font-size:3.6vh}main.received26 header small{font-size:2.6vh}}
-@media(max-height:550px){main.received26 header{top:42px}main.received26 #makeNew{top:4px;font-size:13px;padding:5px 13px}main.received26 header em{display:none}}
+main.received26 #recipientActions{display:none;position:absolute;z-index:6;top:max(10px,env(safe-area-inset-top));left:2%;gap:9px;width:max-content}
+main.received26.playing #recipientActions{display:grid}
+main.received26 #recipientActions button{display:block;position:static;margin:0;width:100%;padding:7px 11px;font:14px/1.25 q,system-ui;white-space:nowrap}
+main.received26 #recipientActions #makeNew{background:linear-gradient(#fffdfa,#ffe1ec);color:#9b3864;box-shadow:0 3px #db96b780,0 0 12px #ffa4cf44}
+@media(max-width:600px){
+ main.received26 #recipientActions button{font-size:clamp(11px,3.25vw,13px);padding:7px 6px}
+ main.received26 header{top:max(6.8%,calc(env(safe-area-inset-top) + 44px))}
+ main.received26 header small{display:block;margin:auto;white-space:nowrap}
+ main.received26.longName28 header{top:calc(99px + env(safe-area-inset-top))}
+ main.received26.longName28 header small{font-size:min(5vw,19px);letter-spacing:0}
+ main.received26.longName28 header h1{margin-top:5px}
+ main.received26 header h1{margin-top:max(12px,calc(52px - 4vh))}
+}
+@media(max-height:760px){main.received26 header h1{font-size:min(6.3vh,12vw);margin-bottom:3px}main.received26 header em{font-size:3.6vh}main.received26 header small{font-size:2.6vh}}
+@media(max-height:550px){main.received26 header em{display:none}}
 #sharing .fallback26{color:#864464;background:#ffedf3;border-radius:15px;font:15px/1.5 q;display:flex;align-items:center;justify-content:center;gap:3px;margin:0 0 10px}
 #sharing .fallback26 #photo24{color:#ad305f;background:none;border:0;box-shadow:none;padding:8px 3px;font:16px q;text-decoration:underline;text-underline-offset:4px}
 #sharing .privacy26{font:13px/1.5 q;color:#845671}#sharing #revise{margin:10px 0 0 10px;padding:10px 14px;font-size:14px}
@@ -1345,7 +1354,8 @@ discBtn.onclick=()=>{mute=!tune.paused;if(mute)tune.pause();else startTune();sou
 function launchStudio(){
 swipe(sample,(dir,p)=>{if(step===2){if(p>.58)pickPet((draft.pet+6+dir)%6);else change(7,dir)}});
  prepFigures();applyGift();
- if(!direct){openBook()}else {makeNew.textContent='我也要做';mainEl.classList.add('received26')}
+ if(!direct){openBook()}else {makeNew.textContent='我也要做';mainEl.classList.add('received26');
+ mainEl.classList.toggle('longName28',draft.to.length>4);const actions=document.createElement('div');actions.id='recipientActions';writeBtn.before(actions);actions.append(writeBtn,makeNew)}
 }
 
 function initFir(){
