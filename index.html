@@ -531,6 +531,16 @@ body,body[data-land],body[data-land]:not([data-land="0"]),#studio #stage,body[da
 #studio #giftStudio #editorBox #boxCaption{justify-content:center;text-align:center;width:100%;gap:12px;font-size:18px;line-height:1.2;color:#a7406b;letter-spacing:0}
 #boxCaption:before,#boxCaption:after{content:'';height:1px;width:38px;background:linear-gradient(90deg,transparent,#df8fb0)}
 #boxCaption:after{transform:scaleX(-1)}
+main.received26 #makeNew{display:block;position:absolute;top:max(9px,env(safe-area-inset-top));left:0;right:0;margin-inline:auto;width:max-content;z-index:6;padding:7px 15px;font:15px/1.2 q,system-ui;white-space:nowrap;background:linear-gradient(#fffdfa,#ffe1ec);color:#9b3864;box-shadow:0 3px #db96b780,0 0 12px #ffa4cf44}
+main.received26 header{top:max(56px,calc(env(safe-area-inset-top) + 47px),6.8%)}
+main.received26 #writeBtn{top:max(9px,env(safe-area-inset-top));left:2%;padding:7px 10px;font:14px/1.2 q,system-ui}
+@media(max-width:390px){main.received26 #writeBtn{font-size:12px;padding:8px 6px}main.received26 #makeNew{padding:7px 11px;font-size:14px}}
+@media(max-height:760px){main.received26 header h1{font-size:min(6.3vh,12vw);margin:3px 0}main.received26 header em{font-size:3.6vh}main.received26 header small{font-size:2.6vh}}
+@media(max-height:550px){main.received26 header{top:42px}main.received26 #makeNew{top:4px;font-size:13px;padding:5px 13px}main.received26 header em{display:none}}
+#sharing .fallback26{color:#864464;background:#ffedf3;border-radius:15px;font:15px/1.5 q;display:flex;align-items:center;justify-content:center;gap:3px;margin:0 0 10px}
+#sharing .fallback26 #photo24{color:#ad305f;background:none;border:0;box-shadow:none;padding:8px 3px;font:16px q;text-decoration:underline;text-underline-offset:4px}
+#sharing .privacy26{font:13px/1.5 q;color:#845671}#sharing #revise{margin:10px 0 0 10px;padding:10px 14px;font-size:14px}
+#sharing{max-height:92dvh;overflow:auto}#sharing h2+p{text-align:left;line-height:1.65}
 </style><div id="bookCover" hidden><div class="headline"><em>Merry Christmas</em><h1>圣诞心愿书</h1><p>给你最爱的人送一份祝福</p></div><div class="startArea"><button id="startBook">开始自定义 ♡</button><div class="credit">rrrrrr 作品　·　仅供娱乐　禁止商用</div></div></div><dialog id="studio"><button id="record" aria-pressed="false" aria-label="播放或暂停音乐"><span>♫</span></button>
 <div class="studioGrid">
 <div id="stage">
@@ -547,10 +557,10 @@ body,body[data-land],body[data-land]:not([data-land="0"]),#studio #stage,body[da
 </dialog>
 <dialog id="sharing">
 <button class="close" onclick="sharing.close()" aria-label="关闭">×</button>
-<h2>寄出这场雪</h2><p>请点「复制链接」发送给朋友。链接含卡片信息，拿到链接的人都能查看。</p>
+<h2>寄出这场雪</h2><p>链接较长，复制后请先在新窗口打开，确认能看到祝福再关闭本页，以免内容丢失。</p>
 <input id="shareURL" readonly aria-label="专属分享链接">
 <div class="actions"><button id="copyLink">复制链接</button><button id="tryGift">预览礼物</button></div>
-<button style="margin-top:10px;color:#9d4163;background:#fff0f5;padding:10px 14px;font:14px q" id="saveCard">下载离线卡片</button><button id="photo24" style="margin-top:10px;color:#9d4163;background:#fff0f5;padding:10px 14px;font:14px q">保存微信贺图</button><button id="revise">继续修改</button><div class="note" id="shareResult"></div></dialog>
+<div class="fallback26">加载不出来？<button type="button" id="photo24">保存图文版！</button></div><div class="privacy26">拿到链接的人都能查看，请只发给收件人。</div><button style="margin-top:10px;color:#9d4163;background:#fff0f5;padding:10px 14px;font:14px q" id="saveCard">下载离线卡片</button><button id="revise">继续修改</button><div class="note" id="shareResult"></div></dialog>
 <button id=music aria-label="播放或暂停音乐">♫</button><footer><button id=light>✧ 冬莓</button><button id=quest>♥　0 / 5　拆情书</button><button id=spin>Ⅱ 暂停</button></footer><div id=toast hidden></div></main>
 <dialog id=letter><small style="color:#bd6580">♥　MERRY CHRISTMAS　♥</small><h2 id=letterTitle></h2><p id=bodyText></p><p id=sender style="text-align:right"></p><div class="actions"><button onclick="letter.close()">收好这封信 ♡</button><button id=answer>回一句情话</button></div><button id=newFromLetter>我也要做</button></dialog>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -1335,7 +1345,7 @@ discBtn.onclick=()=>{mute=!tune.paused;if(mute)tune.pause();else startTune();sou
 function launchStudio(){
 swipe(sample,(dir,p)=>{if(step===2){if(p>.58)pickPet((draft.pet+6+dir)%6);else change(7,dir)}});
  prepFigures();applyGift();
- if(!direct){openBook()}else makeNew.textContent='我也要做'
+ if(!direct){openBook()}else {makeNew.textContent='我也要做';mainEl.classList.add('received26')}
 }
 
 function initFir(){
@@ -1768,7 +1778,7 @@ function placeWords(){
  const cap20=Math.min(cap,len),u=S/600,treeX=X+251*u,lim=phone?14:21;
  function rect(l,t,r,b){occupied.push([l,t,r,b])}
  function block(el,margin=0){if(!el||el.hidden)return;let r=el.getBoundingClientRect();if(r.width&&r.height)rect(r.left-margin,r.top-margin,r.right+margin,r.bottom+margin)}
- block(writeBtn);block(music);block(petSwitch,3);
+ block(writeBtn);block(makeNew,6);block(music);block(petSwitch,3);
  if(hint.style.visibility!=='hidden')block(hint);
  rect(X+349*u,Y+94*u,X+459*u,Y+349*u);
  rect(X+77*u,Y+248*u,X+169*u,Y+350*u);
