@@ -1568,43 +1568,51 @@ function placeWords(){
  const headerBottom=document.querySelector('header').getBoundingClientRect().bottom;
  const bottomBar=document.querySelector('footer').getBoundingClientRect().top||H-70;
  hint.style.visibility=phone&&len>6&&H<750?"hidden":"";let room=Math.min(X+S*.155,W-X-S*.763),side=Math.max(90,Math.min(room-8,W*.216)),leftX=side/2+12;
- for(let i=0;i<Math.min(cap,len);i++){
- let j=Math.floor(i/2),left=i%2===0,idx=len-1-i,b=document.createElement('button');
- b.className='word';b.textContent='♡ '+wishes[idx];b.onclick=()=>readWord(idx);
- let x,y,width,dy;
- if(phone){
- const top=Math.max(headerBottom+15,H*.21),floor=Y+S*.105-19,low=Y+S*.604+16,end=Math.min(H*.849,bottomBar-30);
- let upper=Math.min(3,Math.max(0,Math.floor((floor-top)/30)+1));
- if(upper<5&&end-low<29*(4-upper))upper=Math.max(upper,Math.min(3,Math.floor((floor-top)/25)+1));upper=Math.max(0,upper)
- width=W*.38;x=W*(.254+Math.sin(j*2.1)*.029);
- if(j<upper){dy=Math.min(39,Math.max(24,(floor-top)/Math.max(1,upper-1)));y=floor-j*dy}
- else{dy=Math.min(42,Math.max(25,(end-low)/Math.max(1,4-upper)));y=low+Math.max(0,(end-low-dy*(4-upper))*.52)+(j-upper)*dy}
- }else{
- let slot=(j%2?1:-1)*Math.ceil(j/2)+Math.floor((rows-1)/2);
- dy=(bottomBar-145)/(rows-1);y=102+dy*(slot+.1*Math.sin(i*7.2)+(left?0:.17));
- let ty=(y-Y)*600/S, rad=Math.min(122,Math.max(24,(ty-80)*.47+8));
- let anchor=left?251-rad:251+rad;if(ty<108&&ty>55)anchor=left?218:284;
- if(left&&ty>246&&ty<388)anchor=Math.min(anchor,ty<339?92:78);
- if(!left&&ty>100&&ty<350)anchor=Math.max(anchor,ty<202?445:440);
- if(ty>389){anchor=left?188:363}
- let edge=left?X+S*anchor/600:W-X-S*anchor/600;
- if(y<headerBottom+22)edge=Math.min(edge,W*.5-175);
- edge=Math.max(105,edge-10-12*Math.sin(i*2.3+.4));
- width=Math.min(292,edge-22);x=edge;
+ const occupied=[];
+ let seed=734;
+ function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
+ const cap20=Math.min(cap,len),u=S/600,treeX=X+251*u,lim=phone?14:21;
+ function rect(l,t,r,b){occupied.push([l,t,r,b])}
+ function block(el,margin=0){if(!el||el.hidden)return;let r=el.getBoundingClientRect();if(r.width&&r.height)rect(r.left-margin,r.top-margin,r.right+margin,r.bottom+margin)}
+ block(writeBtn);block(music);block(petSwitch,3);
+ if(hint.style.visibility!=='hidden')block(hint);
+ rect(X+349*u,Y+94*u,X+459*u,Y+349*u);
+ rect(X+77*u,Y+248*u,X+169*u,Y+350*u);
+ rect(X+138*u,Y+275*u,X+367*u,Y+358*u);
+ rect(W/2-Math.min(W*.34,H*.22),0,W/2+Math.min(W*.34,H*.22),headerBottom+2);
+ for(let i=0;i<cap20;i++){
+ let idx=len-1-i,b=document.createElement('button');
+ b.className='word';b.textContent='♡ '+wishes[idx];b.onclick=()=>readWord(idx);words.append(b);
+ let spin=(rnd()-.5)*(phone?4:6),drift=(phone?2.4:5)+rnd()*(phone?2.8:6),lift=1.5+rnd()*(phone?1.9:3.3);
+ b.style.rotate=spin+'deg';b.style.setProperty('--speed',(4.3+rnd()*4.8)+'s');b.style.animationDelay=-rnd()*9+'s';
+ let best=null,score=Infinity;
+ for(let pass=0;pass<4&&!best;pass++){
+ b.style.maxWidth=(phone?[W*(.30+.085*rnd()),W*.29,W*.235,W*.205][pass]:[Math.min(W*.21,265),W*.16,W*.118,100][pass])+'px';
+ if(pass>1){lift=1.45;drift=2.5;spin*=.5;b.style.rotate=spin+'deg'}
+ let hw=b.offsetWidth/2+drift+3,hh=b.offsetHeight/2+lift+Math.abs(spin)*b.offsetWidth*.00873+1;
+ for(let k=0;k<750;k++){
+ let left=k<240?i%2===0:rnd()<.53;
+ let lo=phone?Math.max(50,headerBottom-5):76,hi=bottomBar-7;
+ let y=lo+hh+rnd()*(hi-lo-hh*2),ty=(y-Y)/u;
+ let rad=ty>61-hh/u&&ty<311+hh/u?u*Math.min(126,Math.max(23,(ty+hh/u-69)*.47)):0;
+ let edge=treeX+(left?-1:1)*rad;
+ if(y-hh<Y+349*u&&y+hh>Y+94*u&&!left)edge=Math.max(edge,X+459*u);
+ if(y+hh>Y+248*u&&y-hh<Y+350*u&&left)edge=Math.min(edge,X+77*u);
+ if(ty<55||ty>359)edge=W*.5;
+ let margin=left?edge:W-edge;
+ if(margin<hw*2+3)continue;
+ let gap=Math.min(margin-2*hw-3,(phone?W*.33:W*.115))*rnd()**1.45;
+ let x=edge+(left?-1:1)*(hw+gap);
+ if(occupied.some(([l,t,r,d])=>x+hw>l&&x-hw<r&&y+hh>t&&y-hh<d))continue;
+ let cost=Math.abs(ty-(phone?145:186))*.16+gap*.13+rnd()*39+(k>=240?20:0);
+ if(phone&&ty>75&&ty<270)cost-=10;
+ if(cost<score){score=cost;best={x,y,hw,hh}}
  }
- if(phone&&y>Y+S*.57&&y<Y+S*.577+57){
- let limit=Math.max(42,X+S*.2)+47,span=(W-limit)/2;
- x=left?limit+span*.5:span*.5;width=span-22
  }
- b.style.left=(left?x:W-x)+'px';b.style.top=(y+(left?-2:2))+'px';b.style.maxWidth=width+'px';
- b.style.setProperty('--drift',Math.max(2,Math.min(phone?8:16,(phone?W*.041:side*.072)))+'px');
- b.style.setProperty('--lift',Math.max(1,Math.min(6,(dy-(phone?26:33))/2))+'px');
- b.style.setProperty('--speed',(5+(i*17%41)/10)+'s');b.style.animationDelay=-i*1.471+'s';
- words.append(b);
- const bw=b.offsetWidth;
- if(!phone)x=Math.max(20+bw/2,x-bw/2);
- else if(!(y>Y+S*.57&&y<Y+S*.577+57))x=W*.5-bw*.5-17-7*Math.cos(i*2.73);
- b.style.left=(left?x:W-x)+'px'
+ if(!best){b.remove();continue}
+ let {x,y,hw,hh}=best;
+ rect(x-hw,y-hh,x+hw,y+hh);
+ b.style.left=x+'px';b.style.top=y+'px';b.style.setProperty('--drift',drift+'px');b.style.setProperty('--lift',lift+'px')
  }
  if(words.firstChild)words.firstChild.animate([{opacity:0},{opacity:1}],{duration:450});
  writeBtn.textContent='♡ 写情话'+(len?' · '+len:'')
