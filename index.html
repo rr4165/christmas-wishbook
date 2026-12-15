@@ -1599,6 +1599,10 @@ function placeWords(){
  if(y-hh<Y+349*u&&y+hh>Y+94*u&&!left)edge=Math.max(edge,X+459*u);
  if(y+hh>Y+248*u&&y-hh<Y+350*u&&left)edge=Math.min(edge,X+77*u);
  if(ty<55||ty>359)edge=W*.5;
+ if(!phone){
+  const clearance=Math.min(60,Math.max(28,W*.036));
+  edge=left?Math.min(edge,treeX-rad-clearance):X+473*u+10;
+ }
  let margin=left?edge:W-edge;
  if(margin<hw*2+3)continue;
  let gap=Math.min(margin-2*hw-3,(phone?W*.33:W*.115))*rnd()**1.45;
