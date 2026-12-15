@@ -1,4 +1,4 @@
-<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>圣诞心愿树 · 送一场雪</title><style>
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圣诞心愿树 · 送一场雪</title><style>
 #winterBoot{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;text-align:center;color:#fff7ed;background:radial-gradient(ellipse at 50% 110%,#edabc5,transparent 45%),radial-gradient(ellipse at 48% 50%,#514e9e,transparent 54%),linear-gradient(155deg,#101e59,#233782 48%,#7773ca);font:500 14px/1.6 system-ui,"PingFang SC",sans-serif;transition:opacity .28s}
 #winterBoot:before,#winterBoot:after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 22% 19%,#fff9 1px,transparent 2px) 0 0/167px 183px,radial-gradient(circle at 64% 75%,#ffeddd99 .8px,transparent 1.6px) 0 0/121px 123px;animation:wbLight 2.4s ease-in-out infinite alternate}
 #winterBoot:after{transform:rotate(180deg);animation-delay:-2s}
@@ -431,7 +431,7 @@ main #petSwitch:hover #petTag{scale:1.04}main #petSwitch:active #petTag{scale:.9
 <p id="ticketWords"></p>
 <div id="ticketBy"></div></div>
 </dialog>
-<dialog id="lost"><h2>没能打开礼物</h2><p>请检查网络，或请送礼人重新复制完整链接。</p><button onclick="location.reload()">再试一次</button></dialog>
+<dialog id="lost"><h2>没能打开礼物</h2><p>链接可能被截断，或网络暂时不可用。请重试，或请对方点「复制链接」重新发送。</p><button onclick="location.reload()">再试一次</button></dialog>
 
 <button id="makeNew" type="button">做一份</button>
 <style>
@@ -547,10 +547,10 @@ body,body[data-land],body[data-land]:not([data-land="0"]),#studio #stage,body[da
 </dialog>
 <dialog id="sharing">
 <button class="close" onclick="sharing.close()" aria-label="关闭">×</button>
-<h2>寄出这场雪</h2><p>拿到完整链接的人都能查看信件和礼物，请只发给你想分享的人。</p>
+<h2>寄出这场雪</h2><p>请点「复制链接」发送给朋友。链接含卡片信息，拿到链接的人都能查看。</p>
 <input id="shareURL" readonly aria-label="专属分享链接">
 <div class="actions"><button id="copyLink">复制链接</button><button id="tryGift">预览礼物</button></div>
-<button style="margin-top:10px;color:#9d4163;background:#fff0f5;padding:10px 14px;font:14px q" id="saveCard">下载离线卡片</button><button id="revise">继续修改</button><div class="note" id="shareResult"></div></dialog>
+<button style="margin-top:10px;color:#9d4163;background:#fff0f5;padding:10px 14px;font:14px q" id="saveCard">下载离线卡片</button><button id="photo24" style="margin-top:10px;color:#9d4163;background:#fff0f5;padding:10px 14px;font:14px q">保存微信贺图</button><button id="revise">继续修改</button><div class="note" id="shareResult"></div></dialog>
 <button id=music aria-label="播放或暂停音乐">♫</button><footer><button id=light>✧ 冬莓</button><button id=quest>♥　0 / 5　拆情书</button><button id=spin>Ⅱ 暂停</button></footer><div id=toast hidden></div></main>
 <dialog id=letter><small style="color:#bd6580">♥　MERRY CHRISTMAS　♥</small><h2 id=letterTitle></h2><p id=bodyText></p><p id=sender style="text-align:right"></p><div class="actions"><button onclick="letter.close()">收好这封信 ♡</button><button id=answer>回一句情话</button></div><button id=newFromLetter>我也要做</button></dialog>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -968,10 +968,10 @@ async function savePack(lines,pack){
  const cipher=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,body);
  const res=await fetch('/api/presents',{method:'POST',headers:{'Content-Type':'application/octet-stream','X-Christmas-Gift':'1'},body:new Blob([iv,cipher])});
  if(!res.ok)throw Error();const id=await res.text();if(!/^[a-f0-9]{32}$/.test(id))throw Error();
- return location.origin+location.pathname+'#parcel='+id+'.'+pack64(secret)
+ return location.origin+location.pathname+'?open=1&card='+id+'.'+pack64(secret)
 }
 async function loadPack(){
- const m=location.hash.match(/^#parcel=([a-f0-9]{32})\.([\w-]{43})$/);if(!m)throw Error();
+ const m=incoming25.match(/^#parcel=([a-f0-9]{32})\.([\w-]{43})$/);if(!m)throw Error();
  const res=await fetch('/api/presents/'+m[1]);if(!res.ok)throw Error();
  const data=new Uint8Array(await res.arrayBuffer()),aes=await crypto.subtle.importKey('raw',un64(m[2]),'AES-GCM',false,['decrypt']);
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},aes,data.slice(12));
@@ -1057,7 +1057,9 @@ function blessings20(){
  more.onclick=()=>{bubbles20.push('');paint();list.scrollTop=list.scrollHeight;list.lastElementChild.firstChild.focus()};paint()
 }
 
-let direct=parseGift(window.snowCopy?.hash||location.hash);
+const params25=new URLSearchParams(location.search);
+const incoming25=window.snowCopy?.hash|| (params25.has('card')?'#parcel='+params25.get('card'):params25.has('wish')?'#gift='+params25.get('wish'):location.hash.split('&')[0]);
+let direct=parseGift(incoming25);
 if(direct)draft=direct;
 const lookNames=['莓糖初雪','红丝绒之夜','冰蓝星愿','香槟雪舞','冬青花冠','圣诞来信','麋鹿暖冬','胡桃夹子','雪夜颂歌','极光初遇'];
 const frames=new Map();
@@ -1201,10 +1203,48 @@ next.onclick=async()=>{
  try{
  const lines=bubbles20.map(v=>v.trim()).filter(Boolean);
  const link=await cardLink(lines,customMode?items:null);
- customPack=customMode?items.map(x=>({...x})):null;created=true;key=messageKey(new URL(link).hash);wishes=lines.slice();pick=-1;messageText.value="";placeWords();applyGift();studio.close();shareURL.value=link;linkNote();sharing.showModal()
+ customPack=customMode?items.map(x=>({...x})):null;created=true;key=messageKey((new URL(link).hash||linkSignature25(link)));wishes=lines.slice();pick=-1;messageText.value="";placeWords();applyGift();studio.close();shareURL.value=link;linkNote();sharing.showModal()
  }catch{let msg=document.getElementById('saveError')||document.createElement('p');msg.id='saveError';msg.textContent='暂时没能保存，内容还在，请检查网络后重试。';panel.append(msg)}
  finally{next.disabled=previous.disabled=false;next.textContent='生成礼物 ♡'}
 };
+async function winterPhoto24(){
+ const card=surface(1080,1440),t=card.getContext('2d'),bg=new Image();
+ bg.src=land20?tall20[land20]:original20;await bg.decode();
+ const k=Math.max(1080/bg.width,1440/bg.height);t.drawImage(bg,(1080-bg.width*k)/2,(1440-bg.height*k)/2,bg.width*k,bg.height*k);
+ const veil=t.createLinearGradient(0,0,0,1440);veil.addColorStop(0,'#13215ca6');veil.addColorStop(.45,'#16245600');veil.addColorStop(.8,'#55103f00');veil.addColorStop(1,'#45215990');t.fillStyle=veil;t.fillRect(0,0,1080,1440);
+ t.save();t.translate(-44,308);t.scale(2.16,2.16);
+ if(showTree){showTree();t.drawImage(treeView,106,55,290,290)}else t.drawImage(fir,119,71,264,264);
+ t.drawImage(petFrames[draft.pet][mode],78,257,85,87);
+ if(draft.look===5)t.drawImage(posters23[draft.role],314,71,181,282);
+ else t.drawImage(figure(draft,'happy'),335,94,138,254);
+ boxes.slice(0,5).forEach((pic,i)=>t.drawImage(pic,139+i*45,311+(i%2)*6,42,50));t.restore();
+ t.fillStyle='#fff8ea';t.textAlign='center';t.shadowColor='#702655';t.shadowBlur=14;t.shadowOffsetY=5;
+ function print24(str,y,font){t.font=font;t.fillText(str,540,y,975)}
+ print24('♡  给 '+draft.to+'  ♡',131,'54px q, sans-serif');print24('圣诞快乐',270,'122px q, sans-serif');
+ print24('Merry Christmas',353,'italic 63px Georgia,serif');
+ print24(wishes.find(v=>v.trim()&&Array.from(v).length<=21)||'愿你冬日有暖，心愿成真',1240,'50px q,sans-serif');
+ print24('来自 '+draft.from,1344,'44px q,sans-serif');
+ return card.toDataURL('image/jpeg',.92)
+}
+function stillCard24(photo){
+ const box=document.createElement('div');
+ box.style.cssText='width:100%;height:100%;overflow:auto;padding:18px 12px 50px;box-sizing:border-box;user-select:text;-webkit-user-select:text';
+ const item=(tag,str,css,parent=box)=>{let el=document.createElement(tag);el.textContent=str;el.style.cssText=css;parent.append(el);return el};
+ const pic=item('img','','display:block;width:min(100%,420px,51vh);margin:0 auto 14px;border-radius:18px;box-shadow:0 10px 30px #08123e55');pic.src=photo;pic.alt='给'+draft.to+'的圣诞祝福';
+ const row='display:block;max-width:420px;margin:8px auto;padding:12px 16px;border-radius:17px;text-align:left;background:#fff7fa;color:#76395a;line-height:1.7;overflow-wrap:anywhere';
+ const fold=(title,value,img)=>{const d=item('details','',row);item('summary',title,'cursor:pointer;font-weight:600',d);if(value)item('div',value,'white-space:pre-wrap;padding-top:10px',d);if(img&&validPic(img))item('img','','width:100%;border-radius:12px',d).src=img};
+ fold('💌  来自 '+draft.from+' 的信',draft.letter);
+ if(customPack)customPack.forEach((v,i)=>fold('🎁  '+boxNames[i],v.text,v.image));
+ if(wishes.length)fold('✧  树边的祝福',wishes.join('\n'));
+ const dest=new URL(shareURL.value);
+ if(dest.origin===location.origin&&dest.protocol==='https:'&&(/^#(gift|parcel)=/.test(dest.hash)||dest.searchParams.has('open')))item('a','打开互动版 ♡',row+';text-decoration:none;text-align:center;background:#ad3863;color:white').href=dest.href;
+ item('div','这是静态贺卡。若微信无法互动，请用浏览器打开分享链接。','font-size:13px;max-width:370px;margin:14px auto;color:white');
+ return box.outerHTML
+}
+document.getElementById('photo24').onclick=async()=>{
+ try{let l=document.createElement('a');l.download='Christmas-Wish.jpg';l.href=await winterPhoto24();l.click();shareResult.textContent='贺图可以直接发微信，互动请另发分享链接。'}catch{shareResult.textContent='暂时无法保存贺图，请稍后再试。'}
+};
+
 saveCard.onclick=async()=>{
  saveCard.disabled=true;saveCard.textContent='正在装入角色…';
  try{
@@ -1217,6 +1257,10 @@ saveCard.onclick=async()=>{
  let bytes=models18?await new Blob(await Promise.all(models18[model].map(async id=>{let r=await fetch('/api/presents/'+id);if(!r.ok)throw Error();return r.arrayBuffer()}))).arrayBuffer():await (await fetch(model+'?v=22')).arrayBuffer();
  raw=bulk64(new Uint8Array(bytes));
  }
+ const art=stillCard24(await winterPhoto24());
+ const start=html.indexOf('<div id="winterBoot"'),end=html.indexOf('<!--boot23-->');
+ if(start<0||end<start)throw Error();
+ html=html.slice(0,start)+'<div id="winterBoot" style="display:block">'+art+'</div>'+html.slice(end);
  const config={hash:snap,model:raw,site:location.origin+location.pathname};
  html=html.replace('<script>',()=>'<script>window.snowCopy='+JSON.stringify(config).replaceAll('<','\\u003c')+';<\/script><script>');
  const l=document.createElement('a');l.download='Christmas-Wish.html';l.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));l.click();setTimeout(()=>URL.revokeObjectURL(l.href),30000)
@@ -1228,11 +1272,18 @@ tryGift.onclick=()=>{sharing.close();makeNew.textContent='分享礼物';newFromL
 revise.onclick=()=>{sharing.close();studio.showModal();page()};
 studio.oncancel=e=>e.preventDefault();
 function restart(){location.href=(window.snowCopy?.site||location.origin+location.pathname)+'?make='+Date.now()}
-async function cardLink(lines,pack){if(window.snowCopy)return encodeGift(lines,pack);
+async function cardLink(lines,pack){
  if(lines.length>300)throw Error('limit');
- return true ? encodeGift(lines,pack) : (pack||lines.length?savePack(lines,pack):encodeGift(lines))
+ if(models18&&!window.snowCopy)return savePack(lines,pack);
+ const src=encodeGift(lines,pack);
+ return src.length<1950?src.replace('#gift=','?open=1&wish='):src.replace('#gift=','?open=1#gift=')
 }
-function linkNote(){shareResult.textContent=shareURL.value.length>2000?'含图片的长链接可能被聊天软件截断，建议下载离线卡片。':'已包含 '+wishes.length+' 条祝福 · 追加留言后请重新分享';saveCard.hidden=!!window.snowCopy}
+function linkSignature25(u){let p=new URL(u).searchParams;return p.has('card')?'#parcel='+p.get('card'):'#gift='+p.get('wish')}
+function rememberAddress25(){
+ if(window.snowCopy)return;
+ try{history.replaceState(null,'',shareURL.value)}catch{}
+}
+function linkNote(){rememberAddress25();shareResult.textContent=shareURL.value.length>2000?'长链接可能被微信截断，建议发离线卡片或微信贺图。':'已包含 '+wishes.length+' 条祝福 · 追加留言后请重新分享';saveCard.hidden=!!window.snowCopy}
 async function reshare(){
  if(shareWords.disabled)return;
  shareWords.disabled=true;shareWords.textContent='正在打包…';
@@ -1578,7 +1629,7 @@ function build(){
  ready=true;collect.disabled=false;
  Promise.race([document.fonts?.ready,new Promise(resolve=>setTimeout(resolve,1400))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=document.getElementById('winterBoot');if(el){el.style.opacity=0;el.style.pointerEvents='none';setTimeout(()=>el.remove(),300)}})))
 }
-Promise.all([...posters23.map(pic=>pic.decode()),santa22.decode(),fir.decode(),...looks.map(pic=>pic.decode()),extraPets.decode(),companionSheet.decode(),wraps.decode(),location.hash.startsWith('#parcel=')?loadPack():Promise.resolve()]).then(build).catch(err=>{console.error(err);document.getElementById('winterBoot')?.remove();lost.showModal()});
+Promise.all([...posters23.map(pic=>pic.decode()),santa22.decode(),fir.decode(),...looks.map(pic=>pic.decode()),extraPets.decode(),companionSheet.decode(),wraps.decode(),incoming25.startsWith('#parcel=')?loadPack():!direct&&(/^#(gift|parcel)/.test(incoming25)||params25.has('open'))?Promise.reject(Error('incomplete card')):Promise.resolve()]).then(build).catch(err=>{console.error(err);if(!window.snowCopy){document.getElementById('winterBoot')?.remove();lost.showModal();lost.addEventListener('cancel',e=>e.preventDefault())}});
 function tree(){if(!ready)return;g.globalAlpha=.4;shadow(251,318,132);g.globalAlpha=1;if(showTree)showTree();else g.drawImage(fir,119,71,264,264)}
 function shadow(x,y,r){g.save();g.translate(x,y);g.scale(1,.14);glow(0,0,r,'#665493');g.restore()}
 function friends(){
@@ -1697,7 +1748,7 @@ function messageKey(hash){
  return 'wishes.public.'+Array.from(hash).reduce((a,s)=>Math.imul(31,a)+s.charCodeAt(0)|0,17)}
  return 'draft.'+crypto.randomUUID()
 }
-let key=messageKey(window.snowCopy?.hash||location.hash);
+let key=messageKey(incoming25);
 window.addEventListener('hashchange',()=>location.reload());
 let wishes=cardWords.slice(),pick=-1;
 try{let a=JSON.parse(localStorage.getItem(key));if(Array.isArray(a)){savedHere=true;wishes=a.filter(v=>typeof v==='string')}}catch{}
