@@ -18,13 +18,13 @@ function group(id,items,current,fn){let p=$(id);p.innerHTML=items.map((s,i)=>btn
 function field(id,obj,key,fn){let n=$(id);n.value=obj[key];n.oninput=()=>{obj[key]=n.value;save();fn?.()}}
 function files(i){return (d.mode===0?['M','F']:d.mode===1?['F']:['M']).map(x=>x+(i+1)+'.png')}
 function stage(){
-$('stage').style.backgroundImage='linear-gradient(#2c1a5940,#50307312),url(s'+d.scene+'.webp?v=24)'
+$('stage').style.backgroundImage='linear-gradient(#2c1a5940,#50307312),url(s'+d.scene+'.webp?v=25)'
 $('place').textContent='✦ '+scenes[d.scene]+'　/　'+names[d.mode][d.pair]
 $('stage').dataset.pair=d.pair
 $('stage').classList.toggle('single',!!d.mode)
 $('actors').className=d.mode?'':'duo'
 $('actors').style.setProperty('--move',['drift','sway','breathe'][d.motion])
-$('actors').innerHTML=files(d.pair).map((f,i)=>'<img alt="'+names[f[0]=='F'?1:2][d.pair]+'" style="transform:scaleX('+(!d.mode&&[[2],[1,2,4]][i].includes(d.pair)?-1:1)+')" src="'+f.replace('.png','.webp?v=24')+'">').join('')
+$('actors').innerHTML=files(d.pair).map((f,i)=>'<img alt="'+names[f[0]=='F'?1:2][d.pair]+'" style="transform:scaleX('+(!d.mode&&[[2],[1,2,4]][i].includes(d.pair)?-1:1)+')" src="'+f.replace('.png','.webp?v=25')+'">').join('')
 $('bubble').textContent=d.bubble.trim();tray()
 }
 function tray(){
@@ -59,7 +59,7 @@ p.innerHTML='<div class=row><b>♧ 角色组合</b><div class=row id=modes></div
 const choose=k=>i=>{d[k]=i;save();stage();editor()}
 group('modes',['♡ 双人','♀ 女生','♂ 男生'],d.mode,choose('mode'))
 $('detail').textContent='ゞ '+names[d.mode][d.pair]+' 〆 · '+tags[d.mode][d.pair]
-group('people',names[d.mode].map((s,i)=>'<div class=face>'+files(i).map(f=>'<i style="background-image:url('+f.replace('.png','-mini.webp?v=24')+');--x:'+(f==='M5.png'?76:f==='M4.png'?66:f==='F4.png'?25:f==='F5.png'?58:f==='M3.png'?34:50)+'%"></i>').join('')+'</div>'+s),d.pair,choose('pair'))
+group('people',names[d.mode].map((s,i)=>'<div class=face>'+files(i).map(f=>'<i style="background-image:url('+f.replace('.png','-mini.webp?v=25')+');--x:'+(f==='M5.png'?76:f==='M4.png'?66:f==='F4.png'?25:f==='F5.png'?58:f==='M3.png'?34:50)+'%"></i>').join('')+'</div>'+s),d.pair,choose('pair'))
 group('scenes',scenes.map((s,i)=>'<img class=scene alt="" src="s'+i+'-mini.webp">'+s),d.scene,choose('scene'))
 group('moves',['♧ 失重漂浮','✧ 星芒轻晃','◌ 静谧呼吸'],d.motion,choose('motion'))
 field('words',d,'bubble',()=>$('bubble').textContent=d.bubble.trim())
