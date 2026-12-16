@@ -3,7 +3,7 @@ const $=id=>document.getElementById(id), all=[0,1,2,3,4], names=[
 ['☆星頂兲使','緋絨尐姐','蜜糖娃娃','霧紫尐靈','夜の黒羽'],
 ['銀仴星使','緋色郵差','糖霜琴師','雪松守衞','闇夜麋鹿']],
 tags=[['银白 · 星灯','酒红与栗棕 · 信笺','蜜金与香槟金 · 糖霜','雾紫与靛蓝 · 冰晶','乌黑 · 丝绒'],['银白 · 星','酒红 · 礼盒','蜜金 · 雪屋','雾紫 · 银铃','乌黑 · 烛台'],['月银 · 星灯','栗棕 · 信笺','淡金 · 八音盒','靛蓝 · 雪松','乌黑 · 彩球']],
-scenes=['粉雪邮局','雪夜站台','樱霞松林','旋转木马','玻璃花房'],gifts=['莓紅の絨','櫻粉綵帶','松青鈴鐺','薰衣艸夢','紫夜星芒']
+scenes=['粉雪郵局','夜の站台','櫻霞菘林','旋轉木馬','琉璃婲房'],gifts=['莓紅の絨','櫻粉綵帶','松青鈴鐺','薰衣艸夢','紫夜星芒']
 let d={mode:0,pair:0,scene:0,motion:0,bubble:'',to:'',from:'',title:'',body:'',boxes:all.map(()=>({title:'',body:'',photo:''}))},tab=0,slot=0,read=false,external=false,audio,timer,busy=false
 const toast=s=>{$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3400)}
 function save(){try{localStorage.setItem('snow98',JSON.stringify(d));$('status').textContent='✧ 草稿已自动保存'}catch{$('status').textContent='草稿保存失败，请复制链接'}}
@@ -59,6 +59,26 @@ if(busy)return;busy=true;b.className='shake';await sleep(360);b.className='spark
 let g=d.boxes[i],p=$('inside'),icon=new Image(56,56);icon.src=b.firstChild.src;p.replaceChildren(icon);if(g.title)p.append(el('h2',g.title));if(g.body)p.append(el('p',g.body));let holder=el('div');p.append(holder);photo(g.photo.trim(),holder);document.querySelector('dialog').showModal()
 }
 $('closeBox').onclick=()=>document.querySelector('dialog').close()
+// Eye positions in a 180 × 270 sprite, scale, direction, and eye line in the frame.
+const portraits=[
+ [[91,24,2.6,1,36],[95,39,2.55,1,52]],
+ [[94,29,2.6,1,37],[90,34,2.55,-1,52]],
+ [[74,28,2.62,-1,34],[91,43,2.28,-1,54]],
+ [[114,42,2.35,1,39],[64,39,2.55,1,50]],
+ [[134,52,2.25,1,38],[98,26,2.48,-1,54]]
+]
+function portrait(i){
+ const pair=d.mode===0
+ const layers=files(i).map((file,index)=>{
+  const [x,y,scale,dir,line]=portraits[i][file[0]==='M'?0:1]
+  const src=file.replace('.png',pair?'-head.webp':'-mini.webp?v=25')
+  if(!pair)return '<i style="background-image:url('+src+');--x:'+(file==='M5.png'?76:file==='M4.png'?66:file==='F4.png'?25:file==='F5.png'?58:file==='M3.png'?34:50)+'%"></i>'
+  const focus=dir===1?x:180-x
+  const left=(index?73:28)-focus*scale*100/180
+  return '<span><img alt="" src="'+src+'" style="width:'+scale*100+'%;left:'+left+'%;top:'+line+'%;transform:translateY('+(-100*y/135)+'%) scaleX('+dir+')"></span>'
+ })
+ return '<div class="face'+(pair?' together':'')+'">'+layers.join('')+'</div>'
+}
 function editor(){
 group('tabs',['♙ 角色与场景','🎁 礼盒','💌 圣诞信与分享'],tab,i=>{tab=i;editor()})
 let p=$('panel')
@@ -67,7 +87,7 @@ p.innerHTML='<div class=row><b>♧ 角色组合</b><div class=row id=modes></div
 const choose=k=>i=>{d[k]=i;save();stage();editor()}
 group('modes',['♡ 双人','♀ 女生','♂ 男生'],d.mode,choose('mode'))
 $('detail').textContent='ゞ '+names[d.mode][d.pair]+' 〆 · '+tags[d.mode][d.pair]
-group('people',names[d.mode].map((s,i)=>'<div class=face>'+files(i).map(f=>'<i style="background-image:url('+f.replace('.png','-mini.webp?v=25')+');--x:'+(f==='M5.png'?76:f==='M4.png'?66:f==='F4.png'?25:f==='F5.png'?58:f==='M3.png'?34:50)+'%"></i>').join('')+'</div>'+s),d.pair,choose('pair'))
+group('people',names[d.mode].map((s,i)=>portrait(i)+s),d.pair,choose('pair'))
 group('scenes',scenes.map((s,i)=>'<img class=scene alt="" src="s'+i+'-mini.webp">'+s),d.scene,choose('scene'))
 group('moves',['♧ 失重漂浮','✧ 星芒轻晃','◌ 静谧呼吸'],d.motion,choose('motion'))
 field('words',d,'bubble',()=>$('bubble').textContent=d.bubble.trim())
