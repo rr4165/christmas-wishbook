@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<title>雪夜邮局 · 圣诞心愿书</title>
+<link rel="icon" href="box0.webp">
+<link rel="stylesheet" href="desk.css">
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="mail" viewBox="0 0 22 17"><g shape-rendering="crispEdges"><path fill="#524b80" d="M0 2H22V17H0Z"/><path fill="#ffeffc" d="M1 3H21V16H1Z"/><path fill="#eaa8c7" d="M1 3H21L11 12Z"/><path fill="#fff" d="M2 3H20L11 10Z"/><path fill="#cc5489" d="M7 6H10V7H12V6H15V10H14V11H13V12H12V13H10V12H9V11H8V10H7Z"/></g></symbol>
+<symbol id="star" viewBox="0 0 11 11"><path fill="currentColor" d="M5 0H6V3H8V5H11V6H8V8H6V11H5V8H3V6H0V5H3V3H5Z"/></symbol>
+</defs></svg>
+<div id="boot" class="window"><header><svg><use href="#mail"/></svg> SNOWMAIL.EXE</header><h2>正在连接雪夜邮局</h2><div id="meter"></div><button id="skip">跳过启动 »</button></div>
+<main class="window">
+<header><svg><use href="#mail"/></svg> 圣诞心愿书 <small>SNOWMAIL 98</small><button id="sound" aria-label="音乐">♫ 开启音乐</button></header>
+<div id="inside">
+<section id="scene">
+<div class="brand"><strong>雪夜邮局</strong><span>✦ WINTER POST ✦</span></div>
+<div id="snow"></div>
+<img id="pine" src="pine.webp" alt="">
+<button id="doll" aria-label="和角色互动"><img id="sprite" src="0normal.webp" alt="圣诞角色"></button>
+<button id="buddy" aria-label="和宠物互动"><img id="animal" src="pet0.webp" alt="小伙伴"></button>
+<div id="say" hidden></div>
+<div id="gifts" hidden></div>
+</section>
+<section id="drawer">
+<div id="steps"><button>01 换装</button><button>02 布景</button><button>03 写信</button></div>
+<div class="page">
+<div class="row"><button id="girl">女生</button><button id="boy">男生</button><button id="shuffle">⤨ 随机搭配</button></div>
+<div id="gallery"></div>
+<p id="styleName"></p>
+</div>
+<div class="page" hidden>
+<div id="scenes"></div><div id="pets"></div>
+<select id="tune" aria-label="背景音乐"><option>♫ 铃儿响叮当</option><option>♫ 平安夜</option><option>♫ 装饰大厅</option></select>
+</div>
+<div class="page" hidden>
+<div class="row"><input id="receiver" maxlength="12" placeholder="给谁" aria-label="收礼人"><input id="author" maxlength="12" placeholder="你的署名" aria-label="署名"></div>
+<textarea id="note" maxlength="440" aria-label="祝福正文"></textarea>
+<button id="decorate">＋ 礼盒留言与照片</button>
+</div>
+<div id="delivery" hidden><b id="address"></b><div id="letter"></div><button id="open" class="primary">打开圣诞礼物 ♡</button><a href="./">我也要做一份</a></div>
+<div id="nav" class="row"><button id="read">读取 TXT</button><button id="next" class="primary">下一步 · 布景 »</button></div>
+</section>
+</div>
+<footer><i></i> ONLINE <span>✦ rrrrr</span><time>12 / 25</time></footer></main>
+<input type="file" id="txt" accept=".txt,text/plain" hidden>
+<dialog id="extra" class="window"><header>礼物抽屉<button data-close>×</button></header>
+<div class="panel"><select id="which" aria-label="选择礼物"></select><textarea id="mini" maxlength="180" placeholder="写一句藏在礼盒里的话"></textarea><input id="photo" type="file" accept="image/*"><img id="preview" hidden alt="照片预览"><button id="remove">清除照片</button><button data-close class="primary">完成</button></div></dialog>
+<dialog id="ticket" class="window"><header>雪夜来信<button data-close>×</button></header><div class="panel"><img id="sticker" alt="礼物"><p id="text"></p><b id="sign"></b></div></dialog>
+<dialog id="post" class="window"><header>圣诞寄件箱<button data-close>×</button></header><div class="panel"><p id="statusMsg" role="status"></p><input id="url" readonly aria-label="祝福链接"><button class="primary" id="copy">复制分享链接</button><button id="backup">保存完整 TXT</button><a id="see" target="_blank" rel="noopener">预览收件效果 ↗</a></div></dialog>
+<audio id="music" loop preload="none"></audio>
+<script src="post.js"></script><script src="desk.js"></script>
+</body></html>
