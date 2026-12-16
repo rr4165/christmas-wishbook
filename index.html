@@ -432,7 +432,7 @@ main #petSwitch:hover #petTag{scale:1.04}main #petSwitch:active #petTag{scale:.9
 <div id="ticketBy"></div></div>
 </dialog>
 <input type="file" hidden id="receiveFile32" accept=".txt,text/plain">
-<dialog id="receive32"><h2>你有一份圣诞礼物</h2><p>先把对方发来的 .txt 祝福文件保存到设备，再在这里选取。文件只在本机读取。</p><button onclick="pick32()">打开祝福文件 ♡</button><button onclick="receive32.close()">返回</button></dialog>
+<dialog id="receive32"><h2>读取 TXT 祝福</h2><p>这里仅用于打开文件。收到 .txt 文件后，先保存到手机，再点下方按钮选取。如果只有这个页面的地址，请让对方重新复制礼物链接。</p><button onclick="pick32()">选择 TXT 文件 ♡</button><button onclick="receive32.close()">返回</button></dialog>
 <dialog id="lost"><h2>没能打开礼物</h2><p>链接不完整或网络暂时连不上。可以换网络重试，或让对方发来祝福文件。</p><button onclick="pick32()">打开祝福文件</button><button onclick="location.reload()">再试一次</button></dialog>
 
 <button id="makeNew" type="button">做一份</button>
@@ -552,7 +552,7 @@ main.received26 #recipientActions #makeNew{background:linear-gradient(#fffdfa,#f
 #sharing .fallback26 #photo24{color:#ad305f;background:none;border:0;box-shadow:none;padding:8px 3px;font:16px q;text-decoration:underline;text-underline-offset:4px}
 #sharing .privacy26{font:13px/1.5 q;color:#845671}#sharing #revise{margin:10px 0 0 10px;padding:10px 14px;font-size:14px}
 #sharing{max-height:92dvh;overflow:auto}#sharing h2+p{text-align:left;line-height:1.65}
-</style><div id="bookCover" hidden><div class="headline"><em>Merry Christmas</em><h1>圣诞心愿书</h1><p>给你最爱的人送一份祝福</p></div><div class="startArea"><button id="startBook">开始自定义 ♡</button><button id="open32" onclick="receive32.showModal()">打开祝福文件</button><div class="credit">仅供娱乐 · 禁止商用</div></div></div><dialog id="studio"><span class="snowWatermark" aria-hidden="true"><i>rrrrrr</i></span><button id="record" aria-pressed="false" aria-label="播放或暂停音乐"><span class="disc29" aria-hidden="true"><b>♫</b></span></button>
+</style><div id="bookCover" hidden><div class="headline"><em>Merry Christmas</em><h1>圣诞心愿书</h1><p>给你最爱的人送一份祝福</p></div><div class="startArea"><button id="startBook">开始自定义 ♡</button><button id="open32" onclick="receive32.showModal()">读取 TXT 祝福</button><div class="credit">仅供娱乐 · 禁止商用</div></div></div><dialog id="studio"><span class="snowWatermark" aria-hidden="true"><i>rrrrrr</i></span><button id="record" aria-pressed="false" aria-label="播放或暂停音乐"><span class="disc29" aria-hidden="true"><b>♫</b></span></button>
 <div class="studioGrid">
 <div id="stage">
 <div class="greeting"><span id="stageTitle">送给喜欢的人</span><strong>圣诞快乐</strong><em>Merry Christmas</em></div>
@@ -568,11 +568,17 @@ main.received26 #recipientActions #makeNew{background:linear-gradient(#fffdfa,#f
 </dialog>
 <dialog id="sharing">
 <button class="close" onclick="sharing.close()" aria-label="关闭">×</button>
-<h2>寄出这场雪</h2><p>链接较长，复制后请先在新窗口打开，确认能看到祝福再关闭本页，以免内容丢失。</p>
+<h2>寄出这场雪</h2><p id="explain33"></p>
 <input id="shareURL" readonly aria-label="专属分享链接">
 <div class="actions"><button id="copyLink">复制链接</button><button id="tryGift">预览礼物</button></div>
-<button id="parcelFile32" type="button">保存祝福文件</button>
-<div class="fallback26">加载不出来？<button type="button" id="photo24">保存图文版！</button></div><div class="privacy26">拿到链接或文件的人都能查看，请只发给收件人。</div><button style="margin-top:10px;color:#9d4163;background:#fff0f5;padding:10px 14px;font:14px q" id="saveCard">下载离线卡片</button><button id="revise">继续修改</button><div class="note" id="shareResult"></div></dialog>
+<div id="shareResult" role="status" class="note"></div>
+<div class="line33">其他保存方式</div>
+<div id="exports33">
+<button id="photo24"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8.5" cy="9" r="1.7"/><path d="m4 18 5-5 3 3 4-5 5 6"/></svg>图文版<small>保存贺图</small></button>
+<button id="saveCard"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4"/></svg>离线版<small>网页文件</small></button>
+<button id="parcelFile32" type="button"><svg viewBox="0 0 24 24"><path d="M5 4q0-2 2-2h7l5 5v13q0 2-2 2H7q-2 0-2-2zM14 2v6h5M9 12h6m-6 4h5"/></svg>TXT 版<small>保存后读取</small></button>
+</div>
+<div class="privacy26">链接和文件只发给收件人</div><button id="revise">继续修改</button></dialog>
 <button id=music aria-label="播放或暂停音乐" aria-pressed="false"><span class="disc29" aria-hidden="true"><b>♫</b></span></button><footer><button id=light>✧ 冬莓</button><button id=quest>♥　0 / 5　拆情书</button><button id=spin>Ⅱ 暂停</button></footer><div id=toast role="status" aria-live="polite" hidden></div></main>
 <dialog id=letter><small style="color:#bd6580">♥　MERRY CHRISTMAS　♥</small><h2 id=letterTitle></h2><p id=bodyText></p><p id=sender style="text-align:right"></p><div class="actions"><button onclick="letter.close()">收好这封信 ♡</button><button id=answer>回一句情话</button></div><button id=newFromLetter>我也要做</button></dialog>
 <style>
@@ -770,6 +776,45 @@ main header h1{text-indent:.065em}
 #receive32 button,#lost button{margin:6px;font:16px q}
 #sharing #parcelFile32{margin:0 0 12px;font:16px q;padding:10px 16px;background:#fbe4eb;color:#8c2d54;box-shadow:none}
 #sharing #parcelFile32[hidden],#sharing #shareURL[hidden]{display:none}
+#sharing{width:min(94vw,416px);padding:26px clamp(14px,5vw,25px) 17px;text-align:center;background:linear-gradient(160deg,#fffaf3,#fff6f8)}
+#sharing #explain33{font:15px/1.62 q,system-ui;margin:10px 0 14px;text-align:center;color:#724457;text-wrap:pretty}
+#sharing #shareURL{height:40px;white-space:nowrap;text-overflow:ellipsis;padding:8px 12px}
+#sharing .actions{margin:12px 0 4px}
+#sharing #shareResult{font:13px/1.45 q,system-ui;color:#8e465e;margin:8px auto}
+#sharing .line33{display:flex;align-items:center;gap:12px;color:#986375;font:14px q;margin:18px 0 12px}
+.line33::before,.line33::after{content:"";height:1px;background:#ebd3d8;flex:1}
+#exports33{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:14px}
+#sharing #exports33 button{margin:0;padding:12px 1px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-width:0;border:1px solid #f0d5d9;border-radius:17px;background:#fffdfb;color:#8a3d58;box-shadow:0 3px 8px #81325409;font:16px/1.25 q,system-ui;white-space:nowrap}
+#exports33 svg{width:24px;height:24px;fill:none;stroke:#b35a78;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+#exports33 small{font:12px/1.35 q,system-ui;letter-spacing:0;color:#86596b}
+#sharing #revise{margin:5px 0 0;background:none;box-shadow:none;border:0;padding:5px;color:#a04266}
+#sharing [hidden],#sharing #exports33 button[hidden]{display:none!important}
+#sharing #copyLink:disabled{opacity:.6}
+#bookCover #open32{font-family:q,system-ui}
+main #petSwitch{min-height:44px;min-width:72px;justify-content:center}
+main #petSwitch span{font-size:14px;line-height:1.3;padding:5px 9px}
+main footer button,main #music,main #collect,#ticket .close{min-height:44px;min-width:44px}
+main #hint{white-space:normal;overflow-wrap:anywhere}
+main #toast{transform:translateX(-50%);margin:0}
+main #blessingCredit29{white-space:normal;text-wrap:balance}
+#ticket #ticketBy{overflow-wrap:anywhere}
+@media(max-width:760px) and (orientation:portrait){
+ main.playing footer{bottom:max(9px,env(safe-area-inset-bottom));left:0;gap:8px;width:100%;justify-content:center}
+ main.playing footer button{padding-inline:13px}
+ main.playing #petSwitch{left:calc(4vw + 38px)!important;width:76px;height:48px;top:auto!important;bottom:var(--row34,66px)}
+ main.playing #hint{bottom:var(--row34,66px);min-height:44px;box-sizing:border-box;display:grid;place-items:center;padding:6px 10px;left:auto;right:4vw;max-width:calc(92vw - 88px);width:calc(92vw - 88px);font-size:14px;line-height:1.4;transform:none;border-radius:17px}
+ main.playing header small,main.received26.playing header small{white-space:normal;text-wrap:balance;overflow-wrap:anywhere;max-width:94%;margin:0 auto}
+ main.received26.playing #recipientActions{gap:4px;top:max(6px,env(safe-area-inset-top))}
+ main.received26.playing #recipientActions button{min-height:44px}
+ main.received26.playing header,main.received26.longName28.playing header{top:max(104px,calc(env(safe-area-inset-top) + 100px))}
+ main #toast.characterReply29{max-width:86vw}
+ main.playing header em,main.received26.playing header em{display:block}
+ main #begin{bottom:max(9%,calc(env(safe-area-inset-bottom) + 34px))}
+ main #begin #collect{white-space:normal;line-height:1.4;overflow-wrap:anywhere}
+ main #recipientActions button{min-height:44px}
+ main #ticket #ticketBy{white-space:normal}
+
+}
 </style>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -786,13 +831,31 @@ onresize=size;size();
 const heartTones31=[['#ffb2cb','#fc77a4','#cc4977'],['#ecd4ff','#b983f9','#7330b9'],['#bef6ff','#44bcf7','#1354bf'],['#ffebbd','#ffad45','#ca572a'],['#bbffdd','#39cc9b','#097766']];
 const palettes=[['霞','#ffd3a1','#fff6d4','#ffbdd7'],['雾','#dcbcff','#fff6fd','#ffcbed'],['雪','#aceaff','#fffaff','#ccd6ff'],['夕','#ffd699','#fff9cb','#ffbba4'],['松','#9dfbdf','#fffde2','#b3f4d0']];
 const reduceWinter29=matchMedia('(prefers-reduced-motion: reduce)');
+function fit34(){
+ if(phase!==2||W>760||W>=H)return;
+ const bar=document.querySelector('main footer').getBoundingClientRect();
+ mainEl.style.setProperty('--row34',Math.ceil(H-bar.top+9)+'px');
+ const bottom=Math.min(hint.getBoundingClientRect().top,petSwitch.getBoundingClientRect().top)-8;
+ const top=document.querySelector('main header').getBoundingClientRect().bottom+7;
+ const nextS=Math.min(W*1.54,H*1.27,Math.max(100,(bottom-top)*600/303));
+ const nextY=(top+bottom)/2-nextS*207/600;
+ if(Math.abs(S-nextS)>.1||Math.abs(Y-nextY)>.1){
+  S=nextS;Y=nextY;X=W/2-S*251/600;hero31=Math.min(404,251+W*300/S-74);
+  if(layoutFir&&!editingTree)layoutFir()
+ }
+ positionBubble29()
+}
 function positionBubble29(){
  if(toast.hidden)return;
  const header=document.querySelector('main header').getBoundingClientRect(),footer=document.querySelector('main footer').getBoundingClientRect(),phone=W<761;
- const upper=header.bottom+12;
+ const upper=header.bottom+10;
+ toast.style.maxWidth='';if(phone&&phase===2&&Y+S*55/600-upper<toast.offsetHeight+6){
+  toast.style.maxWidth='43vw';toast.style.left='24%';toast.style.top=upper+'px';return
+ }
+ toast.style.maxWidth='';
  let y=toast.classList.contains('characterReply29')&&!phone?Math.max(upper,Y+S*.18):upper;
  const limit=(footer.height?footer.top:H-65)-toast.offsetHeight-7;
- toast.style.top=Math.round(Math.min(Math.max(12,y),Math.max(upper,limit)))+'px';
+ toast.style.top=Math.round(Math.max(upper,Math.min(y,limit)))+'px';
  if(toast.classList.contains('characterReply29')&&!phone){
   const min=toast.offsetWidth/2+14,max=W-min;
   toast.style.left=Math.round(Math.max(min,Math.min(max,X+S*.81)))+'px'
@@ -814,7 +877,7 @@ function fly(x,y,ex,ey,gift){
  if(gift){react("present");note(15,.04)}else if(count===5){quest.classList.add('ready');burst(208,128);burst(304,128)}
  }
 }
-function progress(){statusText()}
+function progress(){statusText();fit34()}
 light.onclick=()=>theme((mode+1)%5);function theme(i){mode=i;doll.style.setProperty('--p',suits[mode][0]);doll.style.setProperty('--r',suits[mode][1]);light.style.background='linear-gradient(white,'+suits[i][0]+')';light.textContent=palettes[mode][0];light.setAttribute('aria-label','换颜色：'+palettes[mode][0]);burst(251,96)}
 spin.onclick=()=>{auto=!auto;v=0;spin.textContent=auto?'Ⅱ 暂停':'▷ 旋转'}
 function note(n,vol=.065,dur=.95){if(mute)return;ctx??=new AudioContext();ctx.resume();let a=ctx.createOscillator(),b=ctx.createGain(),t=ctx.currentTime;a.frequency.value=440*2**(n/12);a.connect(b);b.connect(ctx.destination);b.gain.setValueAtTime(.001,t);b.gain.exponentialRampToValueAtTime(vol,t+.015);b.gain.exponentialRampToValueAtTime(.0001,t+dur);a.start();a.stop(t+1.7)}
@@ -1073,30 +1136,57 @@ function get18(role){
  let raw=window.snowCopy?.model?un64(window.snowCopy.model).buffer:models18?await new Blob(await Promise.all(models18[name].map(async id=>{let res=await fetch('/api/presents/'+id);if(!res.ok)throw Error('asset');return res.arrayBuffer()}))).arrayBuffer():await (await fetch(name+'?v=22')).arrayBuffer();
  let gl=await new RigLoader.GLTFLoader().parseAsync(raw,'');
  if(!gpu18)init18();let o=gl.scene;o.visible=false;scene18.add(o);
- rigs18.set(role,{o,head:o.getObjectByName('Head'),expression:expression22(o,role),m:new THREE.AnimationMixer(o),clips:gl.animations});if(studio.open)preview()
+ const joints={},rest=[];
+ o.traverse(node=>{const k=node.name.replace(/[._]/g,'');if(/^(Head|(?:Hand|UpperArm|Forearm)[LR])$/.test(k)){joints[k]=node;rest.push([node,node.quaternion.clone()])}});
+ rigs18.set(role,{o,joints,rest,idle:1,expression:expression22(o,role),m:new THREE.AnimationMixer(o),clips:gl.animations});if(studio.open)preview()
  })().catch(err=>{console.warn(err);rigs18.set(role,false);if(studio.open)preview()});
  return null
 }
+// Add small local offsets after the mixer, then restore the sampled pose.
+function breathe34(rig,t,idle,look){
+ const arm=rig.joints;
+ const sin=Math.sin;
+ const amount=reduceWinter29.matches?0:idle;
+ const pose=(key,rx,ry,rz)=>{
+  const node=arm[key];if(!node)return;
+  node.rotateX(rx*amount);node.rotateY(ry*amount);node.rotateZ(rz*amount)
+ };
+ pose('UpperArmL',.048*sin(1.41*t+.3),.04*sin(1.7*t),.055*sin(1.53*t+.42));
+ pose('UpperArmR',.043*sin(1.27*t+2.4),-.052*sin(1.35*t+.2),.049*sin(1.23*t+1.9));
+ pose('ForearmL',.068*sin(1.37*t+1.2),.05*sin(1.44*t),-.042*sin(1.71*t));
+ pose('ForearmR',-.073*sin(1.23*t+2.5),.04*sin(1.66*t+.4),.055*sin(1.29*t+1.4));
+ pose('HandL',.078*sin(1.76*t-.3),.09*sin(1.54*t+.5),.058*sin(1.87*t));
+ pose('HandR',.064*sin(1.57*t+1.35),.083*sin(1.61*t-.6),.052*sin(1.33*t+2.3));
+ if(arm.Head&&look){arm.Head.rotateX(-.15*look);arm.Head.rotateY(.08*look)}
+}
+let tap34=0;
 function draw18(ctx,x,y,h,n,mood='normal'){
  if(draft.look!==5)return false;
  let a=get18(draft.role);
  if(studio.open&&step===1){let note=document.getElementById('swipeNote'),msg=a?'左右滑动换装':a===false?'暂用静态预览':'3D 加载中…';if(note&&note.textContent!==msg)note.textContent=msg}
+ if(a===false&&!studio.open)return false;
  if(!a){let height=h*2.249/1.90,w=height*432/672;ctx.drawImage(posters23[draft.role],x-w/2,y-height*.975,w,height);return true}
- let id=draft.role+'-'+n,now=performance.now();
+ const now=performance.now();
+ if(!studio.open&&phase===2&&a.active&&a.active.loop===THREE.LoopOnce&&a.tap===tap34&&a.active.time<a.active.getClip().duration-.01)n=a.index;
+ let id=draft.role+'-'+n+(n&&!studio.open?'-'+tap34:'');
  if(active18!==id){
- active18=id;started18=now;last18=-1;
+ active18=id;started18=now;last18=-1;a.index=n;a.tap=tap34;
  for(let b of rigs18.values())if(b)b.o.visible=b===a;
   const old=a.active;const clip=a.clips.find(c=>c.name===clips18[n])||a.clips[0];
-  const act=a.m.clipAction(clip).reset();
+  const act=a.m.clipAction(clip).reset().setEffectiveWeight(1);
   act.setLoop(n===0?THREE.LoopRepeat:THREE.LoopOnce,n===0?Infinity:1);
   act.clampWhenFinished=n!==0;act.timeScale=n===3?.80:n===1?.87:1;act.play();
   if(old&&old!==act){old.crossFadeTo(act,.22,false)}a.active=act
  }
- if(last18<0||now-last18>40){
- const dt18=last18<0?0:Math.min(.09,(now-last18)/1000);
- last18=now;a.o.rotation.y=studio.open?0:yaw20;a.m.update(dt18);a.expression(now/1000,n,(now-started18)/1000,mood);const nod32=mood==='wow'&&!reduceWinter29.matches&&a.head;
- if(nod32){const saved=nod32.quaternion.clone();nod32.rotateX(-.16*reveal30(elapsed-1.22,2.92));gpu18.render(scene18,cam18);nod32.quaternion.copy(saved)}
- else gpu18.render(scene18,cam18);
+ if(last18<0||now-last18>30){
+ const dt18=last18<0?0:Math.min(.25,(now-last18)/1000);
+ last18=now;a.o.rotation.y=studio.open?0:yaw20;
+ a.m.update(dt18);a.expression(now/1000,n,(now-started18)/1000,mood);
+ const watch=mood==='wow'&&!reduceWinter29.matches?reveal30(elapsed-1.22,2.92):0;
+ a.idle+=((n||watch?0:1)-a.idle)*(1-Math.exp(-dt18*11));
+ for(const [node,buffer] of a.rest)buffer.copy(node.quaternion);
+ breathe34(a,now/1000,a.idle,watch);
+ try{gpu18.render(scene18,cam18)}finally{for(const [node,buffer] of a.rest)node.quaternion.copy(buffer)}
  let t=frame18.getContext('2d');t.clearRect(0,0,432,672);t.drawImage(gpu18.domElement,0,0)
  }
  let height=h*2.249/1.90,w=height*432/672;ctx.drawImage(frame18,x-w/2,y-height*.975,w,height);return true
@@ -1212,9 +1302,10 @@ function editor(){
 function showCard(i){
  const item=customPack?customPack[i]:{text:gifts[i].txt,image:""};currentCard=i;
  ticket.style.setProperty('--wash',paper[i]);
- ticketTitle.textContent='给 '+(draft.to||'你')+(customPack?' 的礼物':' 的土味情话');
+ ticketTitle.textContent='给 '+(draft.to||'你')+(customPack&&item.text.trim()&&item.text!=='这份礼物里有一张照片 ♡'?' 的礼物':' 的土味情话');
  ticketBy.textContent='♡  '+(draft.from||'圣诞小人')+'  ♡';
- ticketWords.textContent=item.text;ticketWords.hidden=!item.text;ticketWords.classList.toggle('isLong29',item.text.length>70);
+ const suffix=(Math.abs(photoMask33)&(1<<i))?(photoMask33>0?'照片加载中…':'照片暂时没有加载，请换网络再试。'):'';
+ ticketWords.textContent=[item.text,suffix].filter(Boolean).join('\n');ticketWords.hidden=!ticketWords.textContent;ticketWords.classList.toggle('isLong29',item.text.length>70);
  const illustration=()=>{stickerView.onerror=null;stickerView.classList.add('isIllustration29');stickerView.alt=boxNames[i]+'礼盒插画';stickerView.src=boxes[i].toDataURL()};
  stickerView.hidden=false;
  if(item.image){stickerView.classList.remove('isIllustration29');stickerView.alt='送礼人的照片';stickerView.onerror=illustration;stickerView.src=item.image}else illustration();
@@ -1241,7 +1332,7 @@ async function savePack(lines,pack){
 }
 async function loadPack(){
  const m=incoming25.match(/^#parcel=([a-f0-9]{32})\.([\w-]{43})$/);if(!m)throw Error();
- const res=await fetch('/api/presents/'+m[1]);if(!res.ok)throw Error();
+ const res=await fetch(vault32+'/'+m[1],{credentials:'omit',referrerPolicy:'no-referrer'});if(!res.ok)throw Error();
  const data=new Uint8Array(await res.arrayBuffer()),aes=await crypto.subtle.importKey('raw',un64(m[2]),'AES-GCM',false,['decrypt']);
  const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(0,12)},aes,data.slice(12));
  let [code,pack]=JSON.parse(new TextDecoder().decode(clear));let parsed=parseGift('#gift='+code);
@@ -1265,7 +1356,7 @@ let bubbles20=[''],land20=0,song20=0,yaw20=0,cardWords=[],savedHere=false;let dr
 function parseGift(hash=location.hash){
  if(!hash.startsWith('#gift='))return null;
  try{
- let b=hash.slice(6);if(b.length>3600000)throw Error();
+ let b=hash.slice(6).split(/[^A-Za-z0-9_-]/,1)[0];if(b.length>3600000)throw Error();
  let data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(b.replaceAll('-','+').replaceAll('_','/')),v=>v.charCodeAt(0))));
  return unpack31(data)
  }catch{return null}
@@ -1512,7 +1603,7 @@ function page(){studio.classList.toggle('dressing',step===1);studio.classList.to
  if(step===0){field('to','收礼人','对方的昵称');field('from','送礼人','你的昵称');let p=document.createElement('p');p.textContent='';panel.append(p);let credit=document.createElement('div');credit.id='studioCredit';credit.textContent='仅供娱乐 · 禁止商用';panel.append(credit)}
  if(step===1)closet();
  if(step===2){row(7);sceneOptions20();let h=document.createElement('label');h.textContent='树旁的小伙伴';let pick=document.createElement('button');pick.id='chooseOne';pick.className='singlePet';pick.append(document.createElement('img'),document.createElement('span'));pick.onclick=()=>pickPet((draft.pet+1)%6);panel.append(h,pick);pick.insertAdjacentHTML('afterend','<div class="changeNote">进入场景后，点小伙伴就能换宠物</div>');pickPet(draft.pet)}
- if(step===3)treePage();if(step===4)editor();if(step===5){guide.textContent='长信和图片会加密保存到云端，请只把链接发给收件人。';field('letter','给对方的信 · 集齐五颗心后拆开','想对你说…');blessings20();let p=document.createElement('p');p.textContent='拿到链接的人都能阅读。进入后追加祝福，记得重新分享。';panel.append(p)}
+ if(step===3)treePage();if(step===4)editor();if(step===5){guide.textContent='文字随链接发送，照片单独加密加载。';field('letter','给对方的信 · 集齐五颗心后拆开','想对你说…');blessings20();let p=document.createElement('p');p.textContent='拿到链接的人都能阅读。进入后追加祝福，记得重新分享。';panel.append(p)}
  studio.scrollTop=0;preview()
 }
 function applyGift(){landscape20();songChoice20(false);
@@ -1537,7 +1628,7 @@ next.onclick=async()=>{
  try{
  const lines=bubbles20.map(v=>v.trim()).filter(Boolean);
  const link=await cardLink(lines,customMode?items:null);
- customPack=customMode?items.map(x=>({...x})):null;created=true;key=messageKey((new URL(link).hash||linkSignature25(link)));wishes=lines.slice();pick=-1;messageText.value="";placeWords();applyGift();studio.close();display31(link);linkNote();sharing.showModal()
+ customPack=customMode?items.map(x=>({...x})):null;created=true;key=messageKey(link?'#w='+new URL(link).searchParams.get('w'):'#w='+backup32);wishes=lines.slice();pick=-1;messageText.value="";placeWords();applyGift();studio.close();display31(link);linkNote();sharing.showModal()
  }catch{let msg=document.getElementById('saveError')||document.createElement('p');msg.id='saveError';msg.textContent='暂时没能保存，内容还在，请检查网络后重试。';panel.append(msg)}
  finally{next.disabled=previous.disabled=false;next.textContent='生成礼物 ♡'}
 };
@@ -1570,8 +1661,8 @@ function stillCard24(photo){
  fold('💌  来自 '+draft.from+' 的信',draft.letter);
  if(customPack)customPack.forEach((v,i)=>fold('🎁  '+boxNames[i],v.text,v.image));
  if(wishes.length)fold('✧  树边的祝福',wishes.join('\n'));
- const dest=new URL(full31);
- if(dest.origin===location.origin&&dest.protocol==='https:'&&(/^#(gift|parcel)=/.test(dest.hash)||dest.searchParams.has('open')||dest.searchParams.has('w')))item('a','打开互动版 ♡',row+';text-decoration:none;text-align:center;background:#ad3863;color:white').href=dest.href;
+ const dest=new URL(full31||location.href);
+ if(full31&&dest.origin===location.origin&&dest.protocol==='https:'&&(/^#(gift|parcel)=/.test(dest.hash)||dest.searchParams.has('open')||dest.searchParams.has('w')))item('a','打开互动版 ♡',row+';text-decoration:none;text-align:center;background:#ad3863;color:white').href=dest.href;
  item('div','这是静态贺卡。若微信无法互动，请用浏览器打开分享链接。','font-size:13px;max-width:370px;margin:14px auto;color:white');
  return box.outerHTML
 }
@@ -1580,7 +1671,7 @@ document.getElementById('photo24').onclick=async()=>{
 };
 
 saveCard.onclick=async()=>{
- saveCard.disabled=true;saveCard.textContent='正在装入角色…';
+ saveCard.disabled=true;saveCard.querySelector('small').textContent='打包中…';
  try{
  const snap=new URL(encodeGift(wishes,customPack)).hash;
  let html=await (await fetch(location.pathname,{cache:'no-cache'})).text();
@@ -1606,16 +1697,14 @@ saveCard.onclick=async()=>{
  html=html.replace('<script>',()=>'<script>window.snowCopy='+JSON.stringify(config).replaceAll('<','\\u003c')+';<\/script><script>');
  const l=document.createElement('a');l.download='Christmas-Wish.html';l.href=URL.createObjectURL(new Blob([html],{type:'text/html;charset=utf-8'}));l.click();setTimeout(()=>URL.revokeObjectURL(l.href),30000)
  }catch{shareResult.textContent='下载未完成，请检查网络再试。'}
- finally{saveCard.disabled=false;saveCard.textContent='下载离线卡片'}
+ finally{saveCard.disabled=false;saveCard.querySelector('small').textContent='网页文件'}
 };
-copyLink.onclick=async()=>{try{await navigator.clipboard.writeText(full31);shareResult.textContent=full31.endsWith('?receive=1')?'已复制地址，记得一起发送祝福文件。':'已复制，可以发给朋友了 ♡'}catch{shareURL.hidden=false;shareURL.value=full31;shareURL.select();shareResult.textContent='已选中链接，请复制分享'}};
+copyLink.onclick=async()=>{try{await navigator.clipboard.writeText(full31);shareResult.textContent='已复制，整条发给对方就好 ♡'}catch{shareURL.hidden=false;shareURL.value=full31;shareURL.select();shareResult.textContent='已选中链接，请复制分享'}};
 tryGift.onclick=()=>{sharing.close();makeNew.textContent='分享礼物';newFromLetter.textContent='分享礼物';collect.click()};
 revise.onclick=()=>{sharing.close();studio.showModal();page()};
 studio.oncancel=e=>e.preventDefault();
 function restart(){location.href=(window.snowCopy?.site||location.origin+location.pathname)+'?make='+Date.now()}
-async function cardLink(lines,pack){
- if(lines.length>300)throw Error('limit');
- if(models18&&!window.snowCopy)return savePack(lines,pack);
+async function compact33(lines,pack){
  const cfg=[...keys.map(k=>draft[k]),draft.look??draft.top,land20,song20,mode].join('')+(design.join('')===defaultsTree().join('')?'':design.join(''));
  const fields=[draft.to,draft.from,cfg];
  if(draft.letter!==blank().letter||lines.length||pack)fields.push(draft.letter===blank().letter?'':draft.letter);
@@ -1625,21 +1714,69 @@ async function cardLink(lines,pack){
   const first=pack.findIndex(y=>y.image===x.image);
   return [x.text,first<i?first:x.image]
  }));
- let bytes=new TextEncoder().encode(JSON.stringify(fields)),type='a';
+ // Default settings need no extra characters. Keep custom tree and outfit codes lossless.
+ if(cfg==='00100000005000')fields[2]='';
+ const json=JSON.stringify(fields);
+ let bytes=new TextEncoder().encode(json),type='a';
  if(bytes.length>64&&window.CompressionStream&&window.DecompressionStream){
-  try{const z=new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer());
-  if(z.length<bytes.length){type='z';bytes=z}}catch{}
+  try{
+   const variants=[['z',bytes]];
+   if(json.length>=80&&json.length<75000){
+    const utf16=new Uint8Array(json.length*2);
+    for(let i=0;i<json.length;i++){const n=json.charCodeAt(i);utf16[2*i]=n&255;utf16[2*i+1]=n>>>8}
+    variants.push(['u',utf16])
+   }
+   for(const [key,src] of variants){
+    const pipe=new Blob([src]).stream().pipeThrough(new CompressionStream('deflate'));
+    const z=new Uint8Array(await new Response(pipe).arrayBuffer());
+    if(z.length<bytes.length){type=key;bytes=z}
+   }
+  }catch{}
  }
- const token=type+pack64(crypto.getRandomValues(new Uint8Array(9)))+check31(bytes)+bulk64(bytes);
- const base=window.snowCopy?.site||location.origin+location.pathname;
- backup32=token;
- if(base.length+token.length<320)return base+'?w='+token;
- try{return await seal32(base,token)}catch{return base+'?receive=1'}
+ return type+pack64(crypto.getRandomValues(new Uint8Array(9)))+check31(bytes)+bulk64(bytes)
 }
-let full31='',backup32='';
+let full31='',backup32='',photoState33='',photoMask33=0,photoTask33=Promise.resolve();
+const linkLimit33=1500;
+async function cardLink(lines,pack){
+ if(lines.length>300)throw Error('limit');
+ const base=(window.snowCopy?.site||location.origin+location.pathname)+'?w=';
+ const mask=pack?.reduce((m,x,i)=>m|(x.image?1<<i:0),0)||0;
+ photoState33='';
+ backup32=await compact33(lines,pack);
+ if(base.length+backup32.length<=linkLimit33)return base+backup32;
+ if(!mask)return '';
+ const plain=pack.map(x=>({text:x.text.trim()?x.text:'这份礼物里有一张照片 ♡',image:''}));
+ const text=base+await compact33(lines,plain)+'&p='+mask.toString(36);
+ if(text.length>linkLimit33)return '';
+ photoState33='text';
+ // The fragment is optional. The whole letter and the scene still open if WeChat drops it.
+ if(text.length+81<=linkLimit33){
+  try{
+   const body=JSON.stringify(pack.map(x=>x.image));
+   const tail=await seal32('',body);
+   const link=text+'#i='+mask.toString(36)+'.'+tail;
+   if(link.length<=linkLimit33){photoState33='attached';return link}
+  }catch{}
+ }
+ return text
+}
+async function photos33(){
+ const m=/^#i=([a-v0-9])\.([a-f0-9]{32})\.([\w-]{43})$/.exec(location.hash.split('&')[0]);
+ if(!customPack)return;
+ if(!m){photoMask33=-(parseInt(params25.get('p')||'0',36)||0);return}
+ const pack=customPack;
+ photoMask33=parseInt(m[1],36);
+ try{
+  const images=JSON.parse(await read32(m[2],un64(m[3])));
+  if(pack!==customPack||!Array.isArray(images)||images.length!==5||!images.every(x=>x===''||validPic(x)))throw Error('bad photos');
+  images.forEach((src,i)=>{pack[i].image=src;if(src&&pack[i].text==='这份礼物里有一张照片 ♡')pack[i].text=''});
+  photoMask33=0
+ }catch{photoMask33=-photoMask33}
+ if(ticket.open&&currentCard>=0)showCard(currentCard)
+}
 const vault32='https://wishing-snow-gifts-1225.renren849.chatgpt.site/api/presents';
 async function request32(path='',body){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),body?9000:6500);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),body?5500:4000);
  try{
   const res=await fetch(vault32+path,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',
    ...(body?{method:'POST',body,headers:{'Content-Type':'application/octet-stream','X-Christmas-Gift':'1'}}:{})});
@@ -1662,7 +1799,7 @@ async function seal32(base,token){
  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,encoded);
  const id=await request32('',new Blob([iv,data],{type:'application/octet-stream'}));
  if(await read32(id,secret)!==token)throw Error('verification');
- return base+'?open=1#s='+id+'.'+pack64(secret)
+ return id+'.'+pack64(secret)
 }
 async function receiveSealed32(){
  const m=/^#s=([0-9a-f]{32})\.([\w-]{43})$/.exec(incoming25);
@@ -1670,32 +1807,32 @@ async function receiveSealed32(){
  await load31(await read32(m[1],un64(m[2])))
 }
 function pick32(){
- const input=document.getElementById('receiveFile32');input.value='';input.click()
+ const input=document.getElementById('receiveFile32');(document.querySelector('dialog[open]')||document.body).append(input);input.value='';input.click()
 }
 document.getElementById('receiveFile32').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  try{
   if(f.size>3601000)throw Error();
   const token=(await f.text()).trim().split(/\s+/).at(-1);
-  if(!/^[az][\w-]{19,}$/.test(token)||check31(un64(token.slice(19)))!==token.slice(13,19))throw Error();
-  const id=token.slice(1,13);
-  sessionStorage.setItem('snow32.'+id,token);
-  location.replace((window.snowCopy?.site||location.origin+location.pathname)+'?file='+id)
+  if(!/^[azu][\w-]{19,}$/.test(token)||check31(un64(token.slice(19)))!==token.slice(13,19))throw Error();
+  await load31(token);
+  key=messageKey('#w='+token);wishes=cardWords.slice();photoMask33=0;
+  if(lost.open)lost.close();if(receive32.open)receive32.close();
+  bookCover.hidden=true;
+  if(!ready)build();else{applyGift();recipient33()}
  }catch{alert('无法读出祝福，请选择完整的圣诞祝福 .txt 文件。')}
 };
 document.getElementById('parcelFile32').onclick=()=>{
  if(!backup32)return;
  const a=document.createElement('a');a.download='圣诞祝福.txt';
- a.href=URL.createObjectURL(new Blob(['打开下面的网址，选择本文件，就能拆开礼物。请勿转发给其他人。\n'+(window.snowCopy?.site||location.origin+location.pathname)+'?receive=1\n\n'+backup32],{type:'text/plain;charset=utf-8'}));
+ a.href=URL.createObjectURL(new Blob(['打开下面的网址，选择本文件，就能拆开礼物。请勿转发给其他人。\n'+(window.snowCopy?.site||location.origin+location.pathname)+'\n\n'+backup32],{type:'text/plain;charset=utf-8'}));
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000);
- shareResult.textContent='把文件和打开地址一起发给对方。'
+ shareResult.textContent='请发送 TXT 文件。对方在网站首页点「读取 TXT 祝福」并选择文件。'
 };
 function display31(link){
- full31=link;shareURL.hidden=false;shareURL.value=link;
- const fileOnly=link.endsWith('?receive=1');
- copyLink.textContent=fileOnly?'复制打开地址':'复制链接';
- parcelFile32.hidden=!backup32;
- parcelFile32.textContent=fileOnly?'保存祝福文件 · 必发':'保存备用祝福文件'
+ full31=link;shareURL.hidden=!link;shareURL.value=link;
+ copyLink.hidden=!link;copyLink.textContent=photoState33==='text'?'复制文字版链接':'复制链接';
+ parcelFile32.hidden=!backup32
 }
 /* fflate 0.8.2
 MIT License
@@ -1726,20 +1863,21 @@ function check31(bytes){
  return pack64(Uint8Array.of(n>>>24,n>>>16,n>>>8,n))
 }
 async function load31(token){
- if(token.length>3600000||!/^[az][a-zA-Z0-9_-]{19,}$/.test(token))throw Error('incomplete card');
+ if(token.length>3600000||!/^[azu][a-zA-Z0-9_-]{19,}$/.test(token))throw Error('incomplete card');
  let bytes=un64(token.slice(19));
  if(check31(bytes)!==token.slice(13,19))throw Error('damaged card');
- if(token[0]==='z'&&!window.DecompressionStream){
+ if(token[0]!=='a'&&!window.DecompressionStream){
   bytes=window.inflate31(bytes,{out:new Uint8Array(2800001)});
   if(bytes.length>2800000)throw Error('card too large')
- }else if(token[0]==='z'){
+ }else if(token[0]!=='a'){
   const stream=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader();
   const chunks=[];let length=0;
   for(;;){let {done,value}=await stream.read();if(done)break;
    if((length+=value.length)>2800000){stream.cancel();throw Error('card too large')}chunks.push(value)}
   bytes=await new Blob(chunks).arrayBuffer()
  }
- const [to,from,cfg,letter='',lines=[],images]=JSON.parse(new TextDecoder().decode(bytes));
+ const [to,from,code,letter='',lines=[],images]=JSON.parse(new TextDecoder(token[0]==='u'?'utf-16le':'utf-8',{fatal:true}).decode(bytes));
+ const cfg=code===''?'00100000005000':code;
  if(typeof cfg!=='string'||!/^\d{11}[0-5][0-2][0-4](?:\d{15})?$/.test(cfg))throw Error('invalid options');
  const opts=Array.from(cfg,Number);
  if(images!=null&&(!Array.isArray(images)||images.length!==5))throw Error('invalid gifts');
@@ -1749,20 +1887,19 @@ async function load31(token){
   const ref=x[1];
   return {text:x[0],image:Number.isInteger(ref)&&ref>=0&&ref<i&&Array.isArray(images[ref])?images[ref][1]:ref}
  });
- const parsed=unpack31([to,from,letter===''?blank().letter:letter,...opts.slice(0,10),[...(opts.length===14?defaultsTree():opts.slice(14)),opts[13]],opts[10],'',lines,pack,opts.slice(11,13)]);
+ customPack=null;const parsed=unpack31([to,from,letter===''?blank().letter:letter,...opts.slice(0,10),[...(opts.length===14?defaultsTree():opts.slice(14)),opts[13]],opts[10],'',lines,pack,opts.slice(11,13)]);
  if(!parsed)throw Error('invalid card');
  direct=draft=parsed;if(!savedHere)wishes=cardWords.slice()
 }
 function linkSignature25(u){let p=new URL(u).searchParams;return p.has('receive')?'#w='+backup32:p.has('w')?'#w='+p.get('w'):p.has('card')?'#parcel='+p.get('card'):'#gift='+p.get('wish')}
 function rememberAddress25(){
  if(window.snowCopy)return;
- if(full31.length>1850)return;try{history.replaceState(null,'',full31)}catch{}
+ if(!full31||full31.length>1550)return;try{history.replaceState(null,'',full31)}catch{}
 }
 function linkNote(){
- const fileOnly=full31.endsWith('?receive=1'),sealed=full31.includes('#s=');
- if(!fileOnly)rememberAddress25();
- sharing.querySelector('p').textContent=fileOnly?'暂时连不上加密存储。请把祝福文件和打开地址一起发给对方，单发地址没有内容。':sealed?'祝福已加密保存。请先试开链接再关闭本页。若对方打不开，补发下方的备用文件。':'复制后请先试开链接，确认祝福完整再关闭本页。';
- shareResult.textContent=fileOnly?'请保存文件并和打开地址一起发送。':'已包含 '+wishes.length+' 条祝福 · 追加留言后请重新分享';
+ if(full31)rememberAddress25();
+ explain33.textContent=!full31?'内容超过链接上限，请减少一些文字再生成，或在下方保存完整礼物。':photoState33==='text'?'照片未附上。链接包含信、气泡和礼盒文字。要一起发送照片，请保存离线版或 TXT 版。':photoState33==='attached'?'复制链接发给对方即可。照片单独加载，网络不通时仍能读到文字。':'复制链接发给对方，点开就能拆礼物。无需下载文件。';
+ shareResult.textContent=full31?'请先试开，再关闭本页。':'';
  saveCard.hidden=!!window.snowCopy
 }
 async function reshare(){
@@ -1776,7 +1913,7 @@ async function reshare(){
 shareWords.onclick=reshare;
 makeNew.onclick=()=>{if(created&&phase)reshare();else if(created){revise.hidden=false;sharing.showModal()}else restart()};
 newFromLetter.onclick=()=>{letter.close();makeNew.click()};
-let lastReply32='',lastLook=0,wowStart31=0;
+let petTap33=-10000,lastReply32='',lastLook=0,wowStart31=0;
 function flip(dir){
  draft.look=((draft.look??draft.top)+dir+6)%6;lastLook=0;page();
  sample.animate([{opacity:.5,translate:(dir<0?-12:12)+'px'},{opacity:1,translate:'0px'}],{duration:210})
@@ -1816,7 +1953,10 @@ discBtn.onclick=()=>{mute=!tune.paused;if(mute)tune.pause();else startTune();sou
 function launchStudio(){
 swipe(sample,(dir,p)=>{if(step===2){if(p>.58)pickPet((draft.pet+6+dir)%6);else change(7,dir)}});
  prepFigures();applyGift();
- if(!direct){openBook();if(params25.has('receive'))receive32.showModal()}else {makeNew.textContent='我也要做';mainEl.classList.add('received26');
+ if(!direct){openBook();if(params25.has('receive'))receive32.showModal()}else recipient33()
+}
+function recipient33(){
+ {makeNew.textContent='我也要做';mainEl.classList.add('received26');
  mainEl.classList.toggle('longName28',draft.to.length>4);const actions=document.createElement('div');actions.id='recipientActions';writeBtn.before(actions);actions.append(writeBtn,makeNew)}
 }
 
@@ -2159,21 +2299,25 @@ function initFir(){
 }
 function build(){
  makeParty();launchStudio();
+ const metrics34=new ResizeObserver(()=>{if(phase===2){fit34();positionBubble29()}});
+ for(const el of [document.querySelector('main header'),document.querySelector('main footer'),hint])metrics34.observe(el);
  try{showTree=initFir()}catch(err){console.warn(err)}
  ready=true;collect.disabled=false;
  Promise.race([document.fonts?.ready,new Promise(resolve=>setTimeout(resolve,1400))]).then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{const el=document.getElementById('winterBoot');if(el){el.style.opacity=0;el.style.pointerEvents='none';setTimeout(()=>el.remove(),300)}})))
 }
-Promise.all([...posters23.map(pic=>pic.decode()),santa22.decode(),fir.decode(),...looks.map(pic=>pic.decode()),jumping32.decode(),extraPets.decode(),companionSheet.decode(),wraps.decode(),incoming25.startsWith('#s=')?Promise.resolve().then(receiveSealed32):incoming25.startsWith('#w=')?Promise.resolve().then(()=>load31(incoming25.slice(3))):incoming25.startsWith('#parcel=')?loadPack():!direct&&(/^#(gift|parcel)/.test(incoming25)||params25.has('open'))?Promise.reject(Error('incomplete card')):Promise.resolve()]).then(build).catch(err=>{console.error(err);if(!window.snowCopy){document.getElementById('winterBoot')?.remove();lost.showModal();lost.addEventListener('cancel',e=>e.preventDefault())}});
-function tree(){if(!ready)return;g.globalAlpha=.4;shadow(251,318,132);g.globalAlpha=1;if(showTree)showTree();else g.drawImage(fir,119,71,264,264)}
+Promise.all([...posters23.map(pic=>pic.decode()),santa22.decode(),fir.decode(),...looks.map(pic=>pic.decode()),jumping32.decode(),extraPets.decode(),companionSheet.decode(),wraps.decode(),incoming25.startsWith('#s=')?Promise.resolve().then(receiveSealed32):incoming25.startsWith('#w=')?Promise.resolve().then(async()=>{await load31(incoming25.slice(3));if(params25.has('w'))photoTask33=photos33()}):incoming25.startsWith('#parcel=')?loadPack():!direct&&(/^#(gift|parcel)/.test(incoming25)||params25.has('open'))?Promise.reject(Error('incomplete card')):Promise.resolve()]).then(build).catch(err=>{console.error(err);if(!window.snowCopy){document.getElementById('winterBoot')?.remove();lost.showModal();lost.addEventListener('cancel',e=>e.preventDefault())}});
+let treeTime34=-100,treeMode34=-1;function tree(){if(!ready)return;g.globalAlpha=.4;shadow(251,318,132);g.globalAlpha=1;if(showTree){if(phase!==2||down||performance.now()-treeTime34>48||mode!==treeMode34){treeTime34=performance.now();treeMode34=mode;showTree()}}else g.drawImage(fir,119,71,264,264)}
 function shadow(x,y,r){g.save();g.translate(x,y);g.scale(1,.14);glow(0,0,r,'#665493');g.restore()}
 function friends(){
  if(!ready)return;
  let q=clock-hop,reduce=reduceWinter29.matches;
  const bounce=q>=0&&q<.8&&!reduce?Math.sin(Math.PI*q/.8)*4:0;
  shadow(hero31-2,342,52);shadow(121,342,44);
- const party=phase===1&&elapsed>=2.45&&elapsed<7.15;
+ const petTime=(performance.now()-petTap33)/1000;
+ const petClick=phase===2&&petTime>=0&&petTime<.78;
+ const party=petClick||phase===1&&elapsed>=2.45&&elapsed<7.15;
  if(party){
-  const t=elapsed-2.45,hopT=(t%.819)/.819;
+  const t=petClick?petTime:elapsed-2.45,hopT=(t%.819)/.819;
   const jump=reduce?0:Math.max(0,Math.sin(Math.PI*Math.min(1,hopT*1.36)))**1.3*(t<4.095?13:0);
   g.save();g.translate(117,346-jump);g.rotate(jump*.004);
   g.drawImage(raised32(pet,mode),-49,-98,98,98);g.restore()
@@ -2183,18 +2327,25 @@ function friends(){
  let yes=q>=0&&q<1.45&&doll.classList.contains('happy');
  const intro=phase===1;
  const beat=intro?reveal30(elapsed-1.22,2.92):yes&&pose==='wow'?reveal30(q,1.25):0;
- const state=intro?(elapsed<1.22?'normal':elapsed<4.14?'wow':elapsed<7.34?'happy':'normal'):yes?(pose||'normal'):'normal';
+ const state=intro?(elapsed>=1.22&&elapsed<4.14?'wow':'normal'):yes?(pose||'normal'):'normal';
  const rigPose=reduce?0:({happy:3,wave:1,present:2,jump:4}[state]??0);
 
- if(draw18(g,hero31,346,238,rigPose,state)){
+ const leapTime=intro?elapsed-1.22:q;
+ const arc=(start,span,height)=>{const t=(leapTime-start)/span;return t>0&&t<1?4*t*(1-t)*height:0};
+ const jump33=state==='wow'&&!reduce?(intro?arc(.32,.54,13)+arc(1.25,.46,8):arc(.2,.48,10)):0;
+ if(draw18(g,hero31,346-jump33,238,rigPose,state)){
   if(state==='happy'){
-   const show=intro?reveal30(elapsed-4.14,3.2):reveal30(q,1.25);
+   const show=reveal30(q,1.25);
    if(show>.02)heartGem(0,hero31,196,show*1.2)
   }
   return
  }
- g.save();g.translate(hero31,348-(yes?bounce:0));
- g.drawImage(beat?surprise30(draft,reduce?1:beat):figure(draft,state),-69,-254,138,254);g.restore();
+ const sprite34=draft.look===5?{...draft,look:draft.role?0:1}:draft;
+ g.save();g.translate(hero31,348-jump33-(yes&&state!=='wow'?bounce:0));
+ if(intro&&state==='wow'&&!reduce&&beat<1){
+  g.globalAlpha=1-beat;g.drawImage(figure(sprite34),-69,-254,138,254);g.globalAlpha=beat;
+ }
+ g.drawImage(beat?surprise30(sprite34,reduce?1:beat):figure(sprite34,state==='jump'?'wave':state),-69,-254,138,254);g.restore();
  if(state==='blow'&&!reduce)flurry(g,hero31,161-bounce,q,1)
 }
 function chime(ns){ns.forEach((n,i)=>setTimeout(()=>note(n,.048,.6),i*90))}
@@ -2206,7 +2357,13 @@ let lamps=arr(150,i=>{let h=.05+i/165;return [h,h*35,radius(h)+4,rand()*6]});
 function glow(x,y,r,col){let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,col+'00');g.fillStyle=a;g.fillRect(x-r,y-r,2*r,2*r)}
 function dot(x,y,r,col){g.fillStyle=col;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
 function burst(x,y){for(let i=0;i<48;i++)particles.push({x,y,u:rand()*120-60,v:rand()*-110,t:1})}
-function frame(t){let dt=Math.min(.05,(t-last)/1000);last=t;clock+=dt;if(!down&&phase===2){angle+=dt*(v+(auto?.058:0));v*=Math.exp(-3*dt)}
+function frame(t){if(!ready||!bookCover.hidden){last=t;requestAnimationFrame(frame);return}
+ if(studio.open){
+  clock+=Math.min(.05,(t-last)/1000);last=t;
+  if(step===1&&(draft.look===5?rigs18.get(draft.role):lastLook===4||lastLook===5&&performance.now()-wowStart31<900)&&t-stamp18>32){preview();stamp18=t}
+  if(step===3&&showTree)showTree();
+  requestAnimationFrame(frame);return
+ }let dt=Math.min(.05,(t-last)/1000);last=t;clock+=dt;if(!down&&phase===2){angle+=dt*(v+(auto?.058:0));v*=Math.exp(-3*dt)}
 updateWinter();g.clearRect(0,0,W,H);for(let [x,y,z] of snow)if(land20!==2||(x>.2&&x<.8&&(y*H+clock*(12+z*30))%H<H*.59&&(y*H+clock*(12+z*30))%H>H*.14))dot(x*W+12*Math.sin(clock+y*50),(y*H+clock*(12+z*30))%H,1.8*z+.4,'#ffffffab');
 g.save();g.translate(X,Y);g.scale(S/600,S/600);let p=palettes[mode];
 tree();g.globalCompositeOperation='lighter';g.globalAlpha=.47;
@@ -2226,7 +2383,7 @@ react();let o=hearts.find(h=>!h.got&&Math.hypot(x-h.x,y-h.y)<Math.max(17,12000/S
   ['wave','你好呀，等你好久啦 ♡'],['happy','看到你来，雪地都亮了！'],['present','把这份小小的惊喜留给你。'],['jump','你来了，真开心！']
  ]:[['wow','哇，收到一份惊喜！'],['wave','你好呀，等你好久啦 ♡'],['happy','看到你来，雪地都亮了！'],['present','把这份小小的惊喜留给你。'],['blow','吹一朵雪花，送给你 ❄']];
  const options=replies.filter(r=>r[0]!==lastReply32);
- const [action,text]=options[Math.floor(Math.random()*options.length)];lastReply32=action;react(action);say(text,true);
+ const [action,text]=options[Math.floor(Math.random()*options.length)];lastReply32=action;tap34++;petTap33=performance.now();react(action);say(text,true);
  }else if(y<120&&Math.abs(x-251)<35)light.click();note(7)};
 quest.onclick=()=>{if(count<5){say('点一点树上发光的爱心，还差 '+(5-count)+' 颗');return}quest.classList.remove('ready');chime([3,7,10,15]);letter.showModal()};
 
@@ -2315,12 +2472,13 @@ function remember(){try{localStorage.setItem(key,JSON.stringify(wishes));return 
 function readWord(i){pick=i;fullWord.textContent=wishes[i];reading.showModal();chime([7,12])}
 function editWord(){letter.close();reading.close();if(!writing.open)writing.showModal();historyList.replaceChildren();messageText.focus()}
 function placeWords(){
+ if(phase===2)fit34();
  words.replaceChildren();if(phase!==2)return;
  const phone=W<760||W/H<.86,len=wishes.length;
  const rows=phone?5:Math.max(5,Math.min(15,Math.floor((H-150)/45))),cap=rows*2;
  const headerBottom=document.querySelector('main header').getBoundingClientRect().bottom;
  const bottomBar=document.querySelector('footer').getBoundingClientRect().top||H-70;
- hint.style.visibility=phone&&len>6&&H<750?"hidden":"";let room=Math.min(X+S*.155,W-X-S*.763),side=Math.max(90,Math.min(room-8,W*.216)),leftX=side/2+12;
+ hint.style.visibility="";let room=Math.min(X+S*.155,W-X-S*.763),side=Math.max(90,Math.min(room-8,W*.216)),leftX=side/2+12;
  const occupied=[];
  let seed=734;
  function rnd(){seed=seed*16807%2147483647;return seed/2147483647}
