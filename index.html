@@ -802,7 +802,18 @@ main #blessingCredit29{white-space:normal;text-wrap:balance}
  main.playing footer{bottom:max(9px,env(safe-area-inset-bottom));left:0;gap:8px;width:100%;justify-content:center}
  main.playing footer button{padding-inline:13px}
  main.playing #petSwitch{left:calc(4vw + 38px)!important;width:76px;height:48px;top:auto!important;bottom:var(--row34,66px)}
- main.playing #hint{bottom:var(--row34,66px);min-height:44px;box-sizing:border-box;display:grid;place-items:center;padding:6px 10px;left:auto;right:4vw;max-width:calc(92vw - 88px);width:calc(92vw - 88px);font-size:14px;line-height:1.4;transform:none;border-radius:17px}
+ main.playing #hint{
+  bottom:calc(var(--row34,66px) + 24px);transform:translateY(50%);
+  left:calc(4vw + 88px);right:4vw;margin-inline:auto;width:max-content;max-width:calc(92vw - 88px);
+  box-sizing:border-box;padding:6px 14px;border-radius:24px;text-align:center;
+  font-size:14px;line-height:18px;letter-spacing:.025em;text-wrap:balance;
+  color:#70405c;background:linear-gradient(110deg,#fffaf2e6,#fff1f7dc);
+  border:1px solid #fffdf9ef;box-shadow:0 2px 6px #754b7921,inset 0 0 0 2px #ffffff4d;
+ }
+ main.playing #hint::after{
+  content:"";position:absolute;inset:3px;border:1px dashed #ca86a861;border-radius:inherit;
+ }
+ @media(max-width:350px){main.playing #hint{padding-inline:10px;letter-spacing:0}}
  main.playing header small,main.received26.playing header small{white-space:normal;text-wrap:balance;overflow-wrap:anywhere;max-width:94%;margin:0 auto}
  main.received26.playing #recipientActions{gap:4px;top:max(6px,env(safe-area-inset-top))}
  main.received26.playing #recipientActions button{min-height:44px}
