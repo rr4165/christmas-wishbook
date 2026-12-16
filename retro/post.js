@@ -27,12 +27,12 @@ function unpack31(data){try{
  return o
  }catch{return null}
 }
-function packOK(pack){return Array.isArray(pack)&&pack.length===5&&pack.every(x=>x&&typeof x.text==='string'&&x.text.length<=180&&(x.image===''||validPic(x.image))&&filled(x))}
+function packOK(pack){return Array.isArray(pack)&&pack.length===5&&pack.every(x=>x&&typeof x.text==='string'&&x.text.length<=180&&(x.image===''||validPic(x.image)))}
 function bulk64(bytes){let out='';for(let i=0;i<bytes.length;i+=24576)out+=pack64(bytes.subarray(i,i+24576));return out}
 async function compact33(lines,pack){
  const cfg=[...keys.map(k=>draft[k]),draft.look??draft.top,land20,song20,mode].join('')+(design.join('')===defaultsTree().join('')?'':design.join(''));
  const fields=[draft.to,draft.from,cfg];
- if(draft.letter!==blank().letter||lines.length||pack)fields.push(draft.letter===blank().letter?'':draft.letter);
+ fields.push(draft.letter);
  if(lines.length||pack)fields.push(lines);
  if(pack)fields.push(pack.map((x,i)=>{
   if(!x.image)return x.text;
@@ -41,6 +41,7 @@ async function compact33(lines,pack){
  }));
  // Default settings need no extra characters. Keep custom tree and outfit codes lossless.
  if(cfg==='00100000005000')fields[2]='';
+ if(pack)fields.push(1);
  const json=JSON.stringify(fields);
  let bytes=new TextEncoder().encode(json),type='a';
  if(bytes.length>64&&window.CompressionStream&&window.DecompressionStream){
@@ -70,7 +71,7 @@ async function cardLink(lines,pack){
  backup32=await compact33(lines,pack);
  if(!mask&&base.length+backup32.length<=linkLimit33)return base+backup32;
  if(!mask)return '';
- const plain=pack.map(x=>({text:x.text.trim()?x.text:'这份礼物里有一张照片 ♡',image:''}));
+ const plain=pack.map(x=>({text:x.text,image:''}));
  const text=base+await compact33(lines,plain)+'&p='+mask.toString(36);
  if(text.length>linkLimit33)return '';
  photoState33='text';
@@ -93,10 +94,11 @@ async function photos33(){
  photoMask33=parseInt(m[1],36);
  try{
   const images=JSON.parse(await read32(m[2],un64(m[3])));
-  if(pack!==customPack||!Array.isArray(images)||images.length!==5||!images.every(x=>x===''||validPic(x)))throw Error('bad photos');
+  if(pack!==customPack)return;
+  if(!Array.isArray(images)||images.length!==5||!images.every(x=>x===''||validPic(x)))throw Error('bad photos');
   images.forEach((src,i)=>{pack[i].image=src;if(src&&pack[i].text==='这份礼物里有一张照片 ♡')pack[i].text=''});
   photoMask33=0
- }catch{photoMask33=-photoMask33}
+ }catch{if(pack!==customPack)return;photoMask33=-photoMask33}
  if(ticket.open&&currentCard>=0)showCard(currentCard)
 }
 const vault32='https://wishing-snow-gifts-1225.renren849.chatgpt.site/api/presents';
@@ -168,7 +170,7 @@ async function load31(token){
    if((length+=value.length)>2800000){stream.cancel();throw Error('card too large')}chunks.push(value)}
   bytes=await new Blob(chunks).arrayBuffer()
  }
- const [to,from,code,letter='',lines=[],images]=JSON.parse(new TextDecoder(token[0]==='u'?'utf-16le':'utf-8',{fatal:true}).decode(bytes));
+ const [to,from,code,letter='',lines=[],images,version]=JSON.parse(new TextDecoder(token[0]==='u'?'utf-16le':'utf-8',{fatal:true}).decode(bytes));
  const cfg=code===''?'00100000005000':code;
  if(typeof cfg!=='string'||!/^\d{11}[0-5][0-2][0-4](?:\d{15})?$/.test(cfg))throw Error('invalid options');
  const opts=Array.from(cfg,Number);
@@ -179,6 +181,11 @@ async function load31(token){
   const ref=x[1];
   return {text:x[0],image:Number.isInteger(ref)&&ref>=0&&ref<i&&Array.isArray(images[ref])?images[ref][1]:ref}
  });
+ // The original sender filled every unused slot, even on photo-only cards.
+ if(pack&&version===undefined){
+  const old=['愿你一抬头，就有星光。','第一场雪，想和你一起看。','今天也要暖暖的。','小小心愿都能实现。','明年的圣诞也一起过吧！'];
+  pack.forEach((g,i)=>{if(g.text===old[i])g.text=''})
+ }
  customPack=null;const parsed=unpack31([to,from,letter===''?blank().letter:letter,...opts.slice(0,10),[...(opts.length===14?defaultsTree():opts.slice(14)),opts[13]],opts[10],'',lines,pack,opts.slice(11,13)]);
  if(!parsed)throw Error('invalid card');
  direct=draft=parsed;if(!savedHere)wishes=cardWords.slice()

@@ -1,9 +1,9 @@
 const $=id=>document.getElementById(id), ticket=$('ticket'), music=$('music'), steps=[...$('steps').children], pages=[...document.querySelectorAll('.page')];
-const places=['sucre','aurora','beijing'],names=['莓果奶霜','红丝绒','霜糖初雪','银夜星光','冬青圆舞曲','圣诞来客','小鹿来信','午夜王子','暖冬格纹','极光初遇'];
-const verbs=['下雪啦！','圣诞快乐 ♡','礼物到啦！','接住这片雪！'], poses=['wave','happy','present','blow'];
-const defaults=['愿你一抬头，就有星光。','第一场雪，想和你一起看。','今天也要暖暖的。','小小心愿都能实现。','明年的圣诞也一起过吧！'];
-let step=0,timer,turn=0,currentCard=-1,url='',opening=false;
-const gifts=defaults.map(()=>({text:'',image:''}));
+let swapTimer;
+const names=['莓雪牛角扣','红丝绒斗篷','霜蓝麻花织','银夜飞行夹克','冬青圆舞曲','圣诞来客','小鹿来信','午夜王子','暖冬格纹','极光初遇'];
+let step=0,timer,turn=0,currentCard=-1,url='',opening=false,slot=0;
+const gifts=Array.from({length:5},()=>({text:'',image:''}));
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 function paint(id,n,src,label,click){
  const root=$(id);
  root.replaceChildren(...Array.from({length:n},(_,i)=>{
@@ -19,21 +19,40 @@ function change(n){
  select('steps',n);$('next').textContent=['下一步 · 布景 »','下一步 · 写信 »','生成分享链接 ♡'][n]
 }
 const hero=()=>draft.role*5+draft.look;
-function pose(p='normal'){
- $('sprite').src=hero()+p+'.webp';$('animal').src=(p==='normal'?'pet':'hop')+draft.pet+'.webp'
+const art=i=>'pixels/'+i+'.webp';
+function pose(){
+ $('sprite').src=art(hero());$('blink').src=art(hero()+'b');$('animal').src=art(10+draft.pet)
 }
+function loopBlink(){
+ setTimeout(()=>{
+  if(!document.hidden&&!reduced.matches&&$("blink").naturalWidth){
+   $('blink').classList.add('shut');setTimeout(()=>$('blink').classList.remove('shut'),150)
+   if(Math.random()<.48)jump($('animal'))
+  }
+  loopBlink()
+ },3000+Math.random()*2000)
+}
+loopBlink();
 function render(){
  clearTimeout(timer);$('say').hidden=true;
  draft.look=draft.look===5?0:draft.look;land20%=3;
- document.documentElement.style.setProperty('--sky','url(../'+places[land20]+(matchMedia('(max-width:730px)').matches?'-m':'')+'.webp)');
- pose();$('tune').selectedIndex=song20;
+ clearTimeout(swapTimer);
+ const swap=()=>{
+  $('scene').style.setProperty('--sky','url('+art('night'+land20)+')');
+  pose()
+ };
+ if($('gallery').children.length&&!direct&&!reduced.matches){
+  new Image().src=art(hero());new Image().src=art('night'+land20);
+  burst(.5,.44,10,350);swapTimer=setTimeout(swap,200)
+ }else swap();
+ $('tune').selectedIndex=song20;
  select('scenes',land20);select('pets',draft.pet);
  if(direct)return;
  $('styleName').textContent='✧ '+names[hero()]+' ✧';
  $('girl').classList.toggle('on',!draft.role);$('boy').classList.toggle('on',!!draft.role);
  if($('gallery').dataset.role!==String(draft.role)){
   $('gallery').dataset.role=draft.role;
-  paint('gallery',5,i=>draft.role*5+i+'normal.webp',i=>names[draft.role*5+i],i=>{draft.look=i;render()})
+  paint('gallery',5,i=>art(draft.role*5+i),i=>names[draft.role*5+i],i=>{draft.look=i;render()})
  }
  select('gallery',draft.look)
 }
@@ -45,18 +64,31 @@ music.onplaying=()=>{$('sound').textContent='Ⅱ 暂停音乐'};
 music.onpause=()=>{$('sound').textContent='♫ 开启音乐'};
 $('sound').onclick=()=>music.paused?play():music.pause();
 $('tune').onchange=e=>{song20=e.target.selectedIndex;play()};
-function interact(start=false){
- if(opening)return;
- opening=start;clearTimeout(timer);
- const k=turn++%4;
- pose(start?'wow':poses[k]);$('say').textContent=start?'哇，下雪了！':verbs[k];$('say').hidden=false;
- for(const el of [$('animal'),$('sprite')]){
-  el.getAnimations().forEach(a=>a.cancel());
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches)el.animate([{transform:'none'},{transform:'translateY(-6%) rotate(-2deg)',offset:.4},{transform:'none'}],{duration:460,iterations:start?2:1,easing:'ease-in-out'})
+function burst(x,y,n,ms){
+ if(reduced.matches)return;
+ for(let i=0;i<n;i++){
+  const s=document.createElement('i'),a=i*6.283/n,r=n<7?24:50+Math.random()*42;
+  s.className='spark';s.style.left=x*100+'%';s.style.top=y*100+'%';
+  s.style.setProperty('--end','translate('+Math.round(Math.cos(a)*r)+'px,'+Math.round(Math.sin(a)*r)+'px)');
+  s.style.animationDuration=ms+'ms';$('scene').append(s);setTimeout(()=>s.remove(),ms+30)
  }
- timer=setTimeout(()=>{pose();$('say').hidden=true;opening=false},1350)
 }
-$('doll').onclick=$('buddy').onclick=()=>interact();
+function jump(el){
+ el.classList.remove('jump');void el.offsetWidth;el.classList.add('jump')
+}
+function interact(start=false,pet=false){
+ clearTimeout(timer);
+ const say=$('say');
+ say.textContent=start?'♥':['♫','♥','❄'][turn++%3];say.className=pet?'animalTalk':'';
+ say.hidden=false;void say.offsetWidth;say.classList.add('pop');
+ jump($('buddy'));jump($('doll'));
+ timer=setTimeout(()=>say.hidden=true,1400)
+}
+$('doll').onclick=()=>interact();
+$('buddy').onclick=()=>interact(false,true);
+$('scene').addEventListener('pointerdown',e=>{
+ const r=$('scene').getBoundingClientRect();burst((e.clientX-r.x)/r.width,(e.clientY-r.y)/r.height,5,320)
+});
 let x;
 $('scene').ontouchstart=e=>x=e.touches[0].clientX;
 $('scene').ontouchend=e=>{const d=e.changedTouches[0].clientX-x;if(!direct&&step===0&&Math.abs(d)>45){draft.look=(draft.look+(d<0?1:4))%5;render()}};
@@ -64,21 +96,36 @@ steps.forEach((b,i)=>b.onclick=()=>change(i));
 $('girl').onclick=()=>{draft.role=0;render()};
 $('boy').onclick=()=>{draft.role=1;render()};
 $('shuffle').onclick=()=>{draft.look=(draft.look+1+Math.floor(Math.random()*4))%5;draft.pet=Math.floor(Math.random()*6);land20=Math.floor(Math.random()*3);render()};
-$('note').value=draft.letter;
-paint('scenes',3,i=>'../'+places[i]+'-m.webp',i=>['糖霜小镇','极光鹿林','京城雪夜'][i],i=>{land20=i;render()});
-paint('pets',6,i=>'pet'+i+'.webp',i=>['兔兔','小狗','猫猫','小熊','狐狸','企鹅'][i],i=>{draft.pet=i;render()});
-for(let i=0;i<49;i++)$('snow').insertAdjacentHTML('beforeend','<svg style="left:'+Math.random()*100+'%;width:'+(i%7===0?12:4)+'px;animation-duration:'+(8+i%8)+'s;animation-delay:-'+Math.random()*14+'s" viewBox="0 0 11 11"><use href="#star"/></svg>');
+
+paint('scenes',3,i=>art('night'+i),i=>['雪灯巷','末班车站','月下松林'][i],i=>{land20=i;render()});
+paint('pets',6,i=>art(10+i),i=>['兔兔','小狗','猫猫','小熊','狐狸','企鹅'][i],i=>{draft.pet=i;render()});
+for(let j=0;j<3;j++){
+ const layer=document.createElement('div');layer.className='flakes';
+ layer.style.setProperty('--size',2+j+'px');layer.style.animationDuration=20-j*5+'s';
+ const dots=Array.from({length:32-j*9},()=>Math.floor(Math.random()*600)+'px '+Math.floor(Math.random()*640)+'px #ffffffa6');
+ layer.style.boxShadow=dots.join(',');$('snow').append(layer,layer.cloneNode())
+}
 document.querySelectorAll('[data-close]').forEach(b=>{b.onclick=()=>b.closest('dialog').close();if(b.textContent==='×')b.ariaLabel='关闭'});
-const which=$('which'),chosen=()=>gifts[which.selectedIndex];
-defaults.forEach((_,i)=>which.add(new Option('礼物 '+(i+1))));
+const chosen=()=>gifts[slot];
+function statusSlots(){
+ [...$('slots').children].forEach((b,i)=>{
+  b.textContent='礼盒 '+(i+1);const lab=document.createElement('small');
+  lab.textContent=filled(gifts[i])?'✓已填':'未填';b.append(lab)
+ });
+ select('slots',slot);
+ $('decorate').textContent='＋ 礼盒留言与照片  ('+gifts.filter(filled).length+'/5)'
+}
+gifts.forEach((_,i)=>{
+ const b=document.createElement('button');b.onclick=()=>{slot=i;refresh()};$('slots').append(b)
+});
 function refresh(){
- $('mini').value=chosen().text;$('photo').value='';
- $('preview').hidden=$('remove').hidden=!chosen().image;
+ statusSlots();$('mini').value=chosen().text;$('photo').value='';
+ $('thumb').hidden=!chosen().image;$('upload').hidden=!!chosen().image;
  if(chosen().image)$('preview').src=chosen().image
 }
+$('upload').onclick=()=>$('photo').click();
 $('decorate').onclick=()=>{refresh();$('extra').showModal()};
-$('mini').oninput=e=>chosen().text=e.target.value;
-which.onchange=refresh;
+$('mini').oninput=e=>{chosen().text=e.target.value;statusSlots()};
 $('remove').onclick=()=>{chosen().image='';refresh()};
 $('photo').onchange=async e=>{
  const file=e.target.files[0],item=chosen();if(!file)return;
@@ -96,8 +143,9 @@ $('photo').onchange=async e=>{
 };
 $('next').onclick=async()=>{
  if(step<2)return change(step+1);
- draft.to=$('receiver').value.trim()||'你';draft.from=$('author').value.trim()||'圣诞小人';draft.letter=$('note').value.trim()||blank().letter;
- const pack=gifts.some(filled)?gifts.map((g,i)=>({text:g.text.trim()||defaults[i],image:g.image})):null;
+ draft.to=$('receiver').value.trim()||'你';draft.from=$('author').value.trim()||'圣诞小人';draft.letter=$('note').value.trim();
+ if(!draft.letter){$('note').focus();$('note').setCustomValidity('请先写下你的祝福');$('note').reportValidity();$('note').oninput=()=>$('note').setCustomValidity('');return}
+ const pack=gifts.some(filled)?gifts.map((g,i)=>({text:g.text.trim(),image:g.image})):null;
  $('next').disabled=true;$('next').textContent='正在封装…';
  try{
   url=await cardLink([],pack);
@@ -111,24 +159,47 @@ $('backup').onclick=()=>{
  const a=document.createElement('a');a.download='雪夜邮局.txt';a.href=URL.createObjectURL(new Blob(['请在下方网站点「读取 TXT」并选择本文件。\n'+location.origin+location.pathname+'\n\n'+backup32],{type:'text/plain'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),30000)
 };
 function showCard(i){
- currentCard=i;const item=customPack?.[i];
- $('sticker').src=item?.image||'box'+i+'.webp';
- $('text').textContent=(item?.text||defaults[i])+((Math.abs(photoMask33)&1<<i)?photoMask33>0?'\n照片加载中…':'\n照片暂时无法加载，请换网络或读取完整 TXT。':'');
+ currentCard=i;const item=customPack[i],img=$('sticker');
+ const missing='照片暂时无法加载，可以读取完整 TXT。';
+ function caption(msg){$('text').textContent=[item.text,msg].filter(Boolean).join('\n')}
+ function fallback(){img.className='';img.onerror=null;img.src='pixels/gift.svg'}
+ caption((Math.abs(photoMask33)&1<<i)?photoMask33>0?'照片加载中…':missing:'');
+ if(item.image){
+  img.className='print';img.onerror=()=>{fallback();caption(missing)};img.src=item.image
+ }else fallback();
  $('sign').textContent='♡ '+draft.from+' ♡';
- if(!ticket.open)ticket.showModal()
+ if(!ticket.open){ticket.showModal();ticket.scrollTop=0}
+}
+function unwrap(b,i){
+ if(opening)return;
+ if(reduced.matches||b.classList.contains('opened')){b.classList.add('opened');showCard(i);return}
+ opening=true;b.classList.add('shake');
+ setTimeout(()=>{
+  b.classList.remove('shake');b.classList.add('opened');
+  const r=b.getBoundingClientRect(),p=$('scene').getBoundingClientRect();
+  burst((r.x+r.width/2-p.x)/p.width,(r.y-p.y)/p.height,10,350);interact(true)
+ },250);
+ setTimeout(()=>{opening=false;showCard(i)},600)
 }
 function receive(){
  opening=false;
  $('nav').hidden=$('steps').hidden=true;pages.forEach(p=>p.hidden=true);
  $('delivery').hidden=false;$('address').textContent=draft.from+' 寄给 '+draft.to;
- $("open").textContent="打开圣诞礼物 ♡";$("scene").classList.remove("received");$("gifts").hidden=true;
+ $('open').textContent='拆开来信 ♡';$('scene').classList.remove('received');$('gifts').hidden=true;
  $('letter').hidden=true;$('open').onclick=()=>{
-  if(!$("letter").hidden)return $("txt").click();
+  if(opening)return;
+  if(!$('letter').hidden)return $('txt').click();
   $('letter').hidden=false;$('letter').textContent=[draft.letter,...cardWords].join('\n');
-  $('scene').classList.add('received');$('gifts').hidden=false;
-  $('open').textContent='读取完整 TXT';interact(true);play()
+  const tray=$('gifts');tray.replaceChildren();
+  customPack?.forEach((item,i)=>{
+   if(!filled(item)&&!(Math.abs(photoMask33)&1<<i))return;
+   const b=document.createElement('button');b.ariaLabel='拆礼盒 '+(i+1);
+   b.innerHTML='<i></i><i></i>';b.style.setProperty('--delay',i*.37+'s');
+   b.onclick=()=>unwrap(b,i);tray.append(b)
+  });
+  tray.hidden=!tray.childElementCount;$('scene').classList.toggle('received',!tray.hidden);
+  $('open').textContent='读取 TXT';interact(true);play()
  };
- paint('gifts',5,i=>'box'+i+'.webp',i=>'拆礼物'+(i+1),i=>{$('gifts').children[i].classList.add('on');showCard(i)});
  render()
 }
 $('read').onclick=()=>$('txt').click();
@@ -140,7 +211,7 @@ $('txt').onchange=async e=>{
  e.target.value=''
 };
 $('skip').onclick=()=>$('boot').hidden=true;
-setTimeout($('skip').onclick,2000);
+setTimeout($('skip').onclick,1800);
 (async()=>{
  if(params25.has('w')){
   try{await load31(params25.get('w'));receive();photos33();return}catch{alert('链接不完整，请重新复制或读取 TXT。')}
