@@ -7,10 +7,18 @@ scenes=['粉雪邮局','雪夜站台','樱霞松林','旋转木马','玻璃花�
 let d={mode:0,pair:0,scene:0,motion:0,bubble:'',to:'',from:'',title:'',body:'',boxes:all.map(()=>({title:'',body:'',photo:''}))},tab=0,slot=0,read=false,external=false,audio,timer,busy=false
 const toast=s=>{$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3400)}
 function save(){try{localStorage.setItem('snow98',JSON.stringify(d));$('status').textContent='✧ 草稿已自动保存'}catch{$('status').textContent='草稿保存失败，请复制链接'}}
-function chime(notes=[880]){if(!audio)return;notes.forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.12;o.frequency.value=f;o.connect(g).connect(audio.destination);g.gain.setValueAtTime(.065,t);g.gain.exponentialRampToValueAtTime(.0001,t+.95);o.start(t);o.stop(t+1)})}
-$('sound').onclick=async e=>{let b=e.currentTarget;if(audio){audio.close();audio=null}else{audio=new AudioContext();await audio.resume();chime([659,988,1318])}b.classList.toggle('on',!!audio)}
+function chime(notes=[880]){if(!audio)return;notes.forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.12;o.frequency.value=f;o.connect(g).connect(audio.destination);g.gain.setValueAtTime(.035,t);g.gain.exponentialRampToValueAtTime(.0001,t+.95);o.start(t);o.stop(t+1)})}
+function enableChimes(){
+ try{
+  const AudioEngine=window.AudioContext||window.webkitAudioContext
+  if(!AudioEngine)return
+  audio??=new AudioEngine()
+  if(audio.state==='suspended')audio.resume().catch(()=>{})
+ }catch{audio=null}
+}
+document.addEventListener('click',enableChimes,true)
 
-document.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.id!='sound'&&!e.target.closest('#radio'))chime()})
+document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('#radio'))chime()})
 const filled=g=>Object.values(g).some(x=>x.trim())
 const btn=(s,a=false)=>'<button class="'+(a?'on':'')+'">'+s+'</button>'
 const el=(tag,txt='',cls='')=>{let n=document.createElement(tag);n.className=cls;n.textContent=txt;return n}
@@ -72,18 +80,25 @@ photo(g.photo.trim(),$('proof'),true)
 if(g.photo.startsWith('data:')){$('url').value='';$('url').placeholder='已附本地照片'}
 $('clear').onclick=()=>{g.photo='';save();tray();editor()}
 $('test').onclick=()=>filled(g)?openGift(slot,$('slots').children[slot]):toast('先填写礼盒内容')
-$('upload').onchange=async e=>{try{let img=await createImageBitmap(e.target.files[0]),c=el('canvas'),ratio=Math.min(1,480/Math.max(img.width,img.height));c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);g.photo=c.toDataURL('image/webp',.72);img.close();save();tray();editor();toast('照片已压缩，分享链接会变长')}catch{toast('图片无法读取')}}
+$('upload').onchange=async e=>{try{let img=await createImageBitmap(e.target.files[0]),c=el('canvas'),ratio=Math.min(1,480/Math.max(img.width,img.height));c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);g.photo=c.toDataURL('image/webp',.72);img.close();save();tray();editor();toast('已附照片 · 寄信时可保存清晰版文件')}catch{toast('图片无法读取')}}
 }else{
-p.innerHTML='<div class=row><label style="flex:1">收件人 *<input required id=to maxlength=30></label><label style="flex:1">寄件人 *<input required id=from maxlength=30></label></div><label>信笺标题（可选）<input id=title maxlength=80></label><label>圣诞信正文 *<textarea required id=body rows=7></textarea></label><label>导入本地 .txt 替换正文<input type=file accept=".txt,text/plain" id=txt></label><small>链接包含信件与照片，请只分享给收件人。大图建议使用图片网址。</small><button class=action id=share>✉ 寄出 · 复制分享链接</button><small id=missing role=status></small><input id=link readonly hidden aria-label="分享链接">'
+p.innerHTML='<div class=row><label style="flex:1">收件人 *<input required id=to maxlength=30></label><label style="flex:1">寄件人 *<input required id=from maxlength=30></label></div><label>信笺标题（可选）<input id=title maxlength=80></label><label>圣诞信正文 *<textarea required id=body rows=7></textarea></label><label>导入本地 .txt 替换正文<input type=file accept=".txt,text/plain" id=txt></label><small>文件保留草稿中的照片。收件人在本站点「打开信件文件」即可拆信。请只发给收件人。</small><button id=saveLetter>↓ 保存信件文件 .txt</button><button class=action id=share>✉ 寄出 · 复制分享链接</button><small id=missing role=status></small><input id=link readonly hidden aria-label="分享链接">'
 for(let k of ['to','from','title','body'])field(k,d,k,validateMail)
 validateMail()
-$('txt').onchange=async e=>{let f=e.target.files[0];if(f){d.body=await f.text();save();editor();toast('正文已导入')}}
+$('txt').onchange=async e=>{let f=e.target.files[0];if(f){const t=await f.text();if(t.startsWith(fileMagic))return openLetter(f);d.body=t;save();editor();toast('正文已导入')}}
 $('share').onclick=share
+$('saveLetter').onclick=saveLetter
+if(hasPhoto(d)){
+ $('share').textContent='复制缩略图链接（最多 1,800 字符）'
+ $('share').className=''
+ $('saveLetter').textContent='↓ 保存含照片的信件文件（推荐）'
+ $('saveLetter').className='action'
+}
 }}
 function render(){
 $('exe').textContent=read?'OPEN_MAIL.EXE':'MAKER.EXE'
 $('preview').textContent=external?'制作我的心愿书':read?'返回编辑':'▷ 预览收件视角'
-$('banner').hidden=!read;stage()
+$('openLetter').hidden=read;$('banner').hidden=!read;stage()
 if(!read){$('status').textContent='✧ 草稿保存在本机';editor();return}
 $('banner').textContent='✦ 收到来自 '+(d.from.trim()||'匿名寄件人')+' 的 1998 梦核圣诞心愿书'+(d.boxes.some(filled)?' · 点击下方礼盒拆开':'')+' ✦'
 $('tabs').replaceChildren();$('status').textContent='✉ 圣诞来信'
@@ -96,7 +111,7 @@ function validateMail(){
  $('link').value=''
  $('link').hidden=true
  $('missing').textContent=missing.length?'请填写'+missing.map(k=>fields[k]).join('、')+'后寄出':''
- $('share').disabled=!!missing.length
+ $('saveLetter').disabled=$('share').disabled=!!missing.length
  return !missing.length
 }
 // V2: preset byte, text fields in fixed order, optional trailing fields omitted.
@@ -172,24 +187,105 @@ async function readMail(hash){
  if(flag>3||checksum(bytes)!==(raw[1]|raw[2]<<8))throw Error()
  return unpack(flag&2?await transformBytes(bytes,new DecompressionStream('deflate')):bytes,flag&1)
 }
+const maxURL=1800
+const hasPhoto=v=>v.boxes.some(g=>g.photo.trim().startsWith('data:'))
+const fileMagic='SNOWMAIL98/1'
+const homeURL=()=>location.href.split(/[?#]/)[0]
+async function shortMail(v){
+ const base=homeURL()
+ const encode=async()=>base+await compact(v)
+ if(!hasPhoto(v)){
+  const url=await encode()
+  return url.length<=maxURL?url:null
+ }
+ const photos=[]
+ try{
+  for(const g of v.boxes){
+   if(!g.photo.trim().startsWith('data:'))continue
+   const img=new Image()
+   img.src=g.photo.trim()
+   await img.decode()
+   photos.push({img,g,original:g.photo})
+   g.photo=''
+  }
+  if((await encode()).length>=maxURL)return null
+  const canvas=document.createElement('canvas')
+  const ctx=canvas.getContext('2d')
+  for(const [edge,q] of [[144,.64],[112,.52],[96,.43],[80,.38],[64,.32],[56,.28],[48,.24],[40,.20],[32,.18]]){
+   for(const {img,g,original} of photos){
+    const factor=Math.min(1,edge/Math.max(img.naturalWidth,img.naturalHeight))
+    canvas.width=Math.max(1,Math.round(factor*img.naturalWidth))
+    canvas.height=Math.max(1,Math.round(factor*img.naturalHeight))
+    ctx.fillStyle='#fff'
+    ctx.fillRect(0,0,canvas.width,canvas.height)
+    ctx.imageSmoothingQuality='high'
+    ctx.drawImage(img,0,0,canvas.width,canvas.height)
+    let src=canvas.toDataURL('image/webp',q)
+    if(!src.startsWith('data:image/webp'))src=canvas.toDataURL('image/jpeg',q)
+    g.photo=original.length<src.length?original:src
+   }
+   if(photos.reduce((n,p)=>n+p.g.photo.length,0)>maxURL*2)continue
+   const url=await encode()
+   if(url.length<=maxURL)return url
+  }
+  return null
+ }finally{for(const {img} of photos)img.removeAttribute('src')}
+}
+async function saveLetter(){
+ if(!validateMail())return
+ const snapshot=JSON.stringify(d),button=$('saveLetter')
+ try{
+  const hash=await compact(JSON.parse(snapshot))
+  if(!button.isConnected||snapshot!==JSON.stringify(d))return
+  const data=[fileMagic,'打开 '+homeURL()+' ，点击「打开信件文件」并选取本文件。','内含私人信件及礼盒，请勿公开。',hash].join('\n')
+  const href=URL.createObjectURL(new Blob([data],{type:'text/plain;charset=utf-8'}))
+  const a=el('a')
+  a.href=href;a.download='Snowmail98.txt'
+  document.body.append(a);a.click();a.remove()
+  setTimeout(()=>URL.revokeObjectURL(href),60000)
+  toast('请把 Snowmail98.txt 发给收件人')
+ }catch{toast('未能保存，请重试')}
+}
+async function openLetter(file){
+ if(!file)return
+ try{
+  if(file.size>12000000)throw Error()
+  const text=await file.text()
+  const lines=text.trim().split(/\r?\n/)
+  if(lines[0]!==fileMagic||!lines.at(-1).startsWith('#~'))throw Error()
+  await showLetter(lines.at(-1));render()
+  scrollTo(0,0)
+ }catch{toast('无法读取，请选择完整的 Snowmail98.txt')}
+}
+$('openLetter').onclick=()=>$('letterFile').click()
+$('letterFile').onchange=e=>{const file=e.target.files[0];e.target.value='';openLetter(file)}
 async function share(){
  if(!validateMail())return
  const snapshot=JSON.stringify(d),button=$('share')
- const hash=await compact(d)
+ $('missing').textContent='正在生成链接…'
+ let url
+ try{url=await shortMail(JSON.parse(snapshot))}catch{url=null}
  if(!button.isConnected||snapshot!==JSON.stringify(d))return
- const url=location.href.split(/[?#]/)[0]+hash
+ if(!url){
+  $('missing').textContent='内容无法装进 1,800 字符内。请保存信件文件，照片和正文都会保留。'
+  $('saveLetter').focus()
+  return
+ }
  const n=$('link')
  n.hidden=false;n.value=url;n.select()
- $('missing').textContent='链接共 '+url.length+' 个字符'+(url.length>1500?'，聊天软件可能截断。'+(d.boxes.some(g=>g.photo.startsWith('data:'))?'可将本地照片改为图片网址。':'请确认复制完整。'):'')
+ $('missing').textContent='链接共 '+url.length+' 个字符'+(hasPhoto(d)?'，照片为小图。清晰版请发信件文件。':'')
  let copied=false
  try{await navigator.clipboard.writeText(url);copied=true}catch{copied=document.execCommand('copy')}
  toast((copied?'链接已复制':'请手动复制链接')+(location.protocol==='file:'?' · 对外分享需先托管网站':''))
 }
-async function init(){
-try{if(location.hash.startsWith('#snowmail=')||location.hash.startsWith('#~')){
-let v=await readMail(location.hash)
+async function showLetter(hash){
+let v=await readMail(hash)
 if(![v.mode,v.motion].every(n=>[0,1,2].includes(n))||![v.scene,v.pair].every(n=>all.includes(n))||!Array.isArray(v.boxes)||v.boxes.length!==5||![v,...v.boxes].every((o,i)=>o&&Object.keys(i?d.boxes[0]:d).every(k=>typeof o[k]===typeof (i?d.boxes[0]:d)[k])))throw Error()
 d=v;external=read=true
+}
+async function init(){
+try{if(location.hash.startsWith('#snowmail=')||location.hash.startsWith('#~')){
+await showLetter(location.hash)
 }else d=JSON.parse(localStorage.getItem('snow98'))||d
 }catch{toast('无法读取信件或草稿，请检查链接是否完整')}render()}
 window.onhashchange=()=>location.reload()
