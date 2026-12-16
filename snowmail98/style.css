@@ -26,3 +26,56 @@ nav{background:linear-gradient(100deg,#594798,#8464cd 47%,#df8fc9)}
 #panel{background:linear-gradient(145deg,#f7f4ff,#eee3fd 50%,#dbeaff)}
 #people button{font-family:serif}#people .on,#scenes .on{outline-color:#ec85ba}
 @media(max-width:720px){#radio{font-size:11px;gap:5px;padding:5px;margin:5px 1px 0}#radio button{font-size:11px;padding:5px 4px}#radio strong{font-size:0}#radio strong:after{content:'FM';font-size:12px}#eq{display:none}#detail{font-size:10px}#people button{font-size:10px}}
+/* Tokyo Bay, Christmas 1998 */
+body{background:#251440;isolation:isolate}
+body:before{background:linear-gradient(#1f104520,#ff96d207),url(bg.webp?v=24) center/100% 100%;z-index:-4}
+body:after{display:none}
+#bay{position:fixed;inset:69% 0 0;z-index:-3;background:url(bg.webp?v=24) center bottom/100vw 100vh;animation:tide 6s ease-in-out alternate infinite;mask-image:linear-gradient(transparent,#000 36%);mix-blend-mode:screen;opacity:.55;pointer-events:none}
+@keyframes tide{to{background-size:102vw 102vh;filter:hue-rotate(24deg)}}
+#weather,#noise,body>main:after,dialog:after{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:8}
+#noise{inset:-8px;width:auto;height:auto;opacity:.064;animation:static .58s steps(4) infinite}
+@keyframes static{25%{translate:5px -4px}50%{translate:-5px 3px}75%{translate:2px 5px}}
+body>main:after,dialog:after{content:"";background:repeating-linear-gradient(#240b4d12 0 1px,transparent 1px 3px);z-index:9}
+dialog:after{position:absolute}
+header{position:relative;width:fit-content;margin:auto}
+.disc{position:absolute;left:-14%;top:16%;width:18%;aspect-ratio:1;border-radius:50%;z-index:-1;mask-image:radial-gradient(transparent 10%,black 11%);background:repeating-radial-gradient(transparent 0 2px,#ffffff38 2px 3px),conic-gradient(#c9c6ff,#ff9cdb,#ffeaba,#70ebfa,#7153ba,#fbd9ff,#8fbeff,#fff,#c9c6ff);border:1px solid white;box-shadow:inset 2px 2px 7px #fff}
+.disc:after{content:'';position:absolute;inset:31%;border-radius:50%;background:#754b9b88;border:2px solid white}
+.ticket{position:absolute;right:-17%;top:32%;transform:rotate(9deg);background:linear-gradient(120deg,#ffbfe3,#f6e4ff,#8eeaf5);letter-spacing:2px;font: bold 11px/1.45 monospace;color:#513471;text-shadow:none;padding:3px 9px;border-inline:2px dashed #873e97;box-shadow:2px 3px #21144688}
+.ticket:after{content:'';display:block;height:6px;background:repeating-linear-gradient(90deg,#55317c 0 2px,transparent 2px 3px,#55317c 3px 4px,transparent 4px 7px)}
+#radio{background:linear-gradient(100deg,#180e36,#5021679c,#311951),url(bg.webp?v=24) center 92%/100% auto}
+#panel{background:linear-gradient(125deg,#f8f6ffef,#f6e1ffea,#d9f6ffeb),repeating-linear-gradient(0deg,#ac89d9 0 1px,transparent 1px 22px),repeating-linear-gradient(90deg,#ac89d9 0 1px,transparent 1px 22px)}
+#stage:not(.single){cursor:pointer}
+#bond{position:absolute;opacity:0;pointer-events:none;color:#fff7fa;text-shadow:0 0 4px white,0 0 8px #ff8dbb,0 0 14px #ffffb7;font-size:21px}
+#bond:before{content:'✦'}
+.single #bond{display:none}
+#stage[data-pair="0"] .duo img:first-child{width:55%;left:2%;top:15%}
+#stage[data-pair="0"] .duo img+img{width:50%;left:46%;top:29%}
+#stage[data-pair="1"] .duo img:first-child{width:55%;left:2%;top:16%}
+#stage[data-pair="1"] .duo img+img{width:49%;left:47%;top:32%}
+#stage[data-pair="2"] .duo img:first-child{width:58%;left:3%;top:17%}
+#stage[data-pair="2"] .duo img+img{width:40%;left:52%;top:32%}
+#stage[data-pair="3"] .duo img:first-child{width:44%;left:6%;top:22%}
+#stage[data-pair="3"] .duo img+img{width:51%;left:46%;top:23%}
+#stage[data-pair="4"] .duo img:first-child{width:55%;left:2%;top:14%}
+#stage[data-pair="4"] .duo img+img{width:47%;left:46%;top:36%}
+#stage:is([data-pair="2"],[data-pair="3"]).single #actors img[src^=F3],#stage.single #actors img[src^=M4]{width:56%;left:22%;top:19%}
+#actors.duo img{animation-duration:4.7s}
+#actors.duo img+img{animation-delay:-1.4s}
+#bubble{z-index:1}
+.album{display:grid;grid-template-columns:29% minmax(0,1fr);gap:14px;align-items:center}
+#proof{background:linear-gradient(#41206033,#71377744),url(bg.webp?v=24) center bottom/cover;display:grid;place-items:center;min-height:112px;border:2px inset #cabcde;color:#fff;text-shadow:1px 1px #201035;font:11px monospace;overflow-wrap:anywhere;text-align:center}
+#proof:empty:after{content:'✧  PHOTO  ✧';letter-spacing:1px}
+.print{position:relative;background:linear-gradient(115deg,#f3ffff,#fff1fa);padding:7px;margin:20px auto 10px;max-width:92%;rotate:-2deg;box-shadow:1px 2px 7px #43266c66,5px 4px #dbbceb;color:#644776;text-shadow:none;text-align:center}
+.print:before{content:'';position:absolute;left:26%;top:-6px;width:45%;height:14px;rotate:4deg;background:repeating-linear-gradient(45deg,#8ddae9aa 0 4px,#ffcae2ce 4px 8px)}
+.print img{max-width:100%;max-height:37vh;object-fit:contain}
+.print figcaption{font:11px/2 monospace;letter-spacing:1px}
+#proof .print{margin:9px 0 5px;padding:4px;max-width:88%}
+#proof img{max-height:96px}
+#proof figcaption{font-size:8px;letter-spacing:0}
+#inside:has(.print){background:linear-gradient(#ffffffcb,#ffeff9d4),url(bg.webp?v=24) center bottom/cover}
+@media(max-width:720px){body:before{background-size:auto,auto 100%;background-position:center,12% center}.ticket{display:none}.disc{left:-10%;top:20%;width:18%}.album{gap:7px}#proof figcaption{display:none}#noise{opacity:.052}#bay{display:none}#radio{background-size:auto,cover}}
+@media(prefers-reduced-motion:reduce){#noise,#bay,#actors img{animation:none!important}}
+.ticket{right:-23%}.disc{left:-17%}
+@media(max-width:900px){.ticket{right:-25%;font-size:9px}}
+@media(max-width:720px){.disc{left:-11%;width:15%}}
+@media(min-width:1100px){body:before{background-size:auto,100% 100%}#bay{inset:67% 0 0;opacity:.63}}
