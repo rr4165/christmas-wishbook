@@ -1,0 +1,108 @@
+const $=id=>document.getElementById(id), all=[0,1,2,3,4], names=[
+['銀雪の約','緋銫來信','蜜餹夢境','霧藍戀唄','闇夜雙翼'],
+['☆星頂兲使','緋絨尐姐','蜜糖娃娃','霧紫尐靈','夜の黒羽'],
+['銀仴星使','緋色郵差','糖霜琴師','雪松守衞','闇夜麋鹿']],
+tags=[['银白 · 星灯','酒红与栗棕 · 信笺','蜜金与香槟金 · 糖霜','雾紫与靛蓝 · 冰晶','乌黑 · 丝绒'],['银白 · 星','酒红 · 礼盒','蜜金 · 雪屋','雾紫 · 银铃','乌黑 · 烛台'],['月银 · 星灯','栗棕 · 信笺','淡金 · 八音盒','靛蓝 · 雪松','乌黑 · 彩球']],
+scenes=['粉雪邮局','雪夜站台','樱霞松林','旋转木马','玻璃花房'],gifts=['浆果红绒','樱粉丝带','松青铃铛','珠光薰衣草','梅紫星芒']
+let d={mode:0,pair:0,scene:0,motion:0,bubble:'',to:'',from:'',title:'',body:'',boxes:all.map(()=>({title:'',body:'',photo:''}))},tab=0,slot=0,read=false,external=false,audio,timer,busy=false
+const toast=s=>{$('toast').textContent=s;clearTimeout(timer);timer=setTimeout(()=>$('toast').textContent='',3400)}
+function save(){try{localStorage.setItem('snow98',JSON.stringify(d));$('status').textContent='✧ 草稿已自动保存'}catch{$('status').textContent='草稿保存失败，请复制链接'}}
+function chime(notes=[880]){if(!audio)return;notes.forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+i*.12;o.frequency.value=f;o.connect(g).connect(audio.destination);g.gain.setValueAtTime(.065,t);g.gain.exponentialRampToValueAtTime(.0001,t+.95);o.start(t);o.stop(t+1)})}
+$('sound').onclick=async e=>{let b=e.currentTarget;if(audio){audio.close();audio=null}else{audio=new AudioContext();await audio.resume();chime([659,988,1318])}b.classList.toggle('on',!!audio)}
+$('crt').onclick=e=>e.currentTarget.classList.toggle('on',document.body.classList.toggle('crt'))
+document.addEventListener('click',e=>{if(e.target.closest('button')&&e.target.id!='sound'&&!e.target.closest('#radio'))chime()})
+const filled=g=>Object.values(g).some(x=>x.trim())
+const btn=(s,a=false)=>'<button class="'+(a?'on':'')+'">'+s+'</button>'
+const el=(tag,txt='',cls='')=>{let n=document.createElement(tag);n.className=cls;n.textContent=txt;return n}
+function group(id,items,current,fn){let p=$(id);p.innerHTML=items.map((s,i)=>btn(s,current===i)).join('');Array.from(p.children).forEach((b,i)=>{b.onclick=()=>fn(i);b.setAttribute('aria-pressed',current===i)})}
+function field(id,obj,key,fn){let n=$(id);n.value=obj[key];n.oninput=()=>{obj[key]=n.value;save();fn?.()}}
+function files(i){return (d.mode===0?['M','F']:d.mode===1?['F']:['M']).map(x=>x+(i+1)+'.png')}
+function stage(){
+$('stage').style.backgroundImage='linear-gradient(#2c1a5940,#50307312),url(s'+d.scene+'.webp)'
+$('place').textContent='✦ '+scenes[d.scene]+'　/　'+names[d.mode][d.pair]
+$('actors').className=d.mode?'':'duo'
+$('actors').style.setProperty('--move',['drift','sway','breathe'][d.motion])
+$('actors').innerHTML=files(d.pair).map((f,i)=>'<img alt="'+names[f[0]=='F'?1:2][d.pair]+'" style="transform:scaleX('+(!d.mode&&[[2,3],[1,4]][i].includes(d.pair)?-1:1)+')" src="'+f.replace('.png','.webp')+'">').join('')
+$('bubble').textContent=d.bubble.trim();tray()
+}
+function tray(){
+$('tray').replaceChildren()
+d.boxes.forEach((g,i)=>{if(read&&!filled(g))return
+let b=el('button');b.title=read?'拆开'+gifts[i]:'编辑'+gifts[i];b.innerHTML='<img src="g'+i+'.png" alt="'+gifts[i]+'">'+(!read&&filled(g)?'<small>已填写</small>':'');b.onclick=()=>{if(read)openGift(i,b);else{slot=i;tab=1;editor();$('panel').scrollIntoView({block:'nearest'})}};$('tray').append(b)})
+}
+const sleep=t=>new Promise(resolve=>setTimeout(resolve,t))
+function photo(url,root){if(!/^(https?:\/\/|data:image\/(webp|jpeg|png);base64,)/i.test(url))return;let img=new Image();img.referrerPolicy='no-referrer';img.onload=()=>root.append(img);img.src=url}
+async function openGift(i,b){
+if(busy)return;busy=true;b.className='shake';await sleep(360);b.className='spark';chime([784,988,1175,1568]);await sleep(390);b.className='';busy=false;if(!b.isConnected)return;b.firstChild.src='g'+(5+i)+'.png'
+let g=d.boxes[i],p=$('inside'),icon=new Image(56,56);icon.src=b.firstChild.src;p.replaceChildren(icon);if(g.title)p.append(el('h2',g.title));if(g.body)p.append(el('p',g.body));let holder=el('div');p.append(holder);photo(g.photo.trim(),holder);document.querySelector('dialog').showModal()
+}
+$('closeBox').onclick=()=>document.querySelector('dialog').close()
+function editor(){
+group('tabs',['♙ 角色与场景','🎁 礼盒','💌 圣诞信与分享'],tab,i=>{tab=i;editor()})
+let p=$('panel')
+if(tab===0){
+p.innerHTML='<div class=row><b>♧ 角色组合</b><div class=row id=modes></div></div><div><label>♡ 选择角色　<small id=detail></small></label><div class=five id=people></div></div><div><label>▧ 场景背景</label><div class=five id=scenes></div></div><div><label>✧ 失重动效</label><div class=three id=moves></div></div><label>☁ 气泡寄语　<small>可选 · 16 字以内</small><input id=words maxlength=16 placeholder="输入气泡文字…"></label>'
+const choose=k=>i=>{d[k]=i;save();stage();editor()}
+group('modes',['♡ 双人','♀ 女生','♂ 男生'],d.mode,choose('mode'))
+$('detail').textContent='ゞ '+names[d.mode][d.pair]+' 〆 · '+tags[d.mode][d.pair]
+group('people',names[d.mode].map((s,i)=>'<div class=face>'+files(i).map(f=>'<i style="background-image:url('+f.replace('.png','-mini.webp')+');--x:'+(f==='F4.png'?25:f==='F5.png'?58:f==='M3.png'?34:50)+'%"></i>').join('')+'</div>'+s),d.pair,choose('pair'))
+group('scenes',scenes.map((s,i)=>'<img class=scene alt="" src="s'+i+'-mini.webp">'+s),d.scene,choose('scene'))
+group('moves',['♧ 失重漂浮','✧ 星芒轻晃','◌ 静谧呼吸'],d.motion,choose('motion'))
+field('words',d,'bubble',()=>$('bubble').textContent=d.bubble.trim())
+}else if(tab===1){
+let g=d.boxes[slot]
+p.innerHTML='<b>✦ 自定义礼盒　<small>未填写的礼盒将自动隐藏</small></b><div class=five id=slots></div><label>礼盒标题<input id=gt maxlength=60></label><label>寄语<textarea id=gb rows=4></textarea></label><label>图片 URL（可选）<input id=url placeholder="https://…"></label><label>或从本地上传图片<input type=file id=upload accept="image/*"></label><div class=row><button id=clear>移除图片</button><button id=test>✦ 试拆礼盒</button></div>'
+group('slots',gifts.map((s,i)=>'<img src="g'+i+'.png" alt="">'+s),slot,i=>{slot=i;editor()})
+field('gt',g,'title',tray);field('gb',g,'body',tray);field('url',g,'photo',tray)
+if(g.photo.startsWith('data:')){$('url').value='';$('url').placeholder='已附本地照片'}
+$('clear').onclick=()=>{g.photo='';save();tray();editor()}
+$('test').onclick=()=>filled(g)?openGift(slot,$('slots').children[slot]):toast('先填写礼盒内容')
+$('upload').onchange=async e=>{try{let img=await createImageBitmap(e.target.files[0]),c=el('canvas'),ratio=Math.min(1,480/Math.max(img.width,img.height));c.width=img.width*ratio;c.height=img.height*ratio;c.getContext('2d').drawImage(img,0,0,c.width,c.height);g.photo=c.toDataURL('image/webp',.72);img.close();save();tray();editor();toast('照片已压缩，分享链接会变长')}catch{toast('图片无法读取')}}
+}else{
+p.innerHTML='<div class=row><label style="flex:1">收件人 *<input required id=to maxlength=30></label><label style="flex:1">寄件人 *<input required id=from maxlength=30></label></div><label>信笺标题（可选）<input id=title maxlength=80></label><label>圣诞信正文 *<textarea required id=body rows=7></textarea></label><label>导入本地 .txt 替换正文<input type=file accept=".txt,text/plain" id=txt></label><small>链接包含信件与照片，请只分享给收件人。大图建议使用图片网址。</small><button class=action id=share>✉ 寄出 · 复制分享链接</button><small id=missing role=status></small><input id=link readonly hidden aria-label="分享链接">'
+for(let k of ['to','from','title','body'])field(k,d,k,validateMail)
+validateMail()
+$('txt').onchange=async e=>{let f=e.target.files[0];if(f){d.body=await f.text();save();editor();toast('正文已导入')}}
+$('share').onclick=share
+}}
+function render(){
+$('exe').textContent=read?'OPEN_MAIL.EXE':'MAKER.EXE'
+$('preview').textContent=external?'制作我的心愿书':read?'返回编辑':'▷ 预览收件视角'
+$('banner').hidden=!read;stage()
+if(!read){$('status').textContent='✧ 草稿保存在本机';editor();return}
+$('banner').textContent='✦ 收到来自 '+(d.from.trim()||'匿名寄件人')+' 的 1998 梦核圣诞心愿书'+(d.boxes.some(filled)?' · 点击下方礼盒拆开':'')+' ✦'
+$('tabs').replaceChildren();$('status').textContent='✉ 圣诞来信'
+let paper=el('div','','paper');paper.style.flex=1;paper.append(el('center','✧　CHRISTMAS MAIL　✧'),el('h2',d.title),el('b',d.to?'致 '+d.to:''),el('p',d.body));let sign=el('div',d.from);sign.style.textAlign='right';paper.append(sign);$('panel').replaceChildren(paper)
+}
+$('preview').onclick=()=>{if(external){history.replaceState(null,'',location.href.split('#')[0]);location.reload();return}read=!read;render();scrollTo(0,0)}
+function validateMail(){
+ const fields={to:'收件人',from:'寄件人',body:'正文'}
+ const missing=Object.keys(fields).filter(k=>!d[k].replace(/[\s\u200B-\u200D\u2060\uFEFF]/gu,''))
+ $('link').value=''
+ $('link').hidden=true
+ $('missing').textContent=missing.length?'请填写'+missing.map(k=>fields[k]).join('、')+'后寄出':''
+ $('share').disabled=!!missing.length
+ return !missing.length
+}
+async function share(){
+if(!validateMail())return
+const snapshot=JSON.stringify(d),button=$('share')
+
+let data=await new Response(new Blob([JSON.stringify(d)]).stream().pipeThrough(new CompressionStream('gzip'))).blob()
+let fr=new FileReader();fr.onload=async()=>{if(!button.isConnected||snapshot!==JSON.stringify(d))return;let url=location.href.split('#')[0]+'#snowmail='+fr.result.split(',')[1].replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+let n=$('link');n.hidden=false;n.value=url;n.select();let copied=false;try{await navigator.clipboard.writeText(url);copied=true}catch{copied=document.execCommand('copy')}
+toast((copied?'链接已复制':'请手动复制链接')+(location.protocol==='file:'?' · 对外分享需先托管网站':url.length>8000?' · 长链接可能被截断，建议改用图片网址':''))};fr.readAsDataURL(data)
+}
+async function init(){
+try{if(location.hash.startsWith('#snowmail=')){
+let raw=Uint8Array.from(atob(location.hash.slice(10).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+let v=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+if(![v.mode,v.motion].every(n=>[0,1,2].includes(n))||![v.scene,v.pair].every(n=>all.includes(n))||!Array.isArray(v.boxes)||v.boxes.length!==5||![v,...v.boxes].every((o,i)=>o&&Object.keys(i?d.boxes[0]:d).every(k=>typeof o[k]===typeof (i?d.boxes[0]:d)[k])))throw Error()
+d=v;external=read=true
+}else d=JSON.parse(localStorage.getItem('snow98'))||d
+}catch{toast('无法读取信件或草稿，请检查链接是否完整')}render()}
+window.onhashchange=()=>location.reload()
+init()
+let c=document.querySelector('canvas'),ctx=c.getContext('2d');c.width=480;c.height=600
+let snow=Array.from({length:105},(_,i)=>[Math.random()*480,Math.random()*600,i%3+1])
+function draw(t){ctx.clearRect(0,0,480,600);for(let f of snow){let z=f[2];f[1]=(f[1]+z*.22)%600;ctx.fillStyle=['','#ffe4f4aa','#effaffcc','#fff'][z];ctx.fillRect(Math.round(f[0]+Math.sin(t/1800+f[0])*5*z),Math.round(f[1]),z,z)}requestAnimationFrame(draw)}draw(0)
