@@ -99,19 +99,95 @@ function validateMail(){
  $('share').disabled=!!missing.length
  return !missing.length
 }
+// V2: preset byte, text fields in fixed order, optional trailing fields omitted.
+// Length prefixes allow line breaks, emoji and arbitrary delimiters in messages.
+function pack(v,wide){
+ const bytes=[v.mode+3*(v.motion+3*(v.pair+5*v.scene))]
+ const fields=[v.to,v.from,v.body,v.title,v.bubble,...v.boxes.flatMap(g=>[g.title,g.body,g.photo])]
+ while(fields.length>3&&!fields.at(-1))fields.pop()
+ const encoder=new TextEncoder()
+ for(const field of fields){
+  let data=wide?null:encoder.encode(field)
+  let len=wide?field.length*2:data.length
+  while(len>=128){bytes.push((len&127)|128);len>>>=7}
+  bytes.push(len)
+  if(wide)for(let i=0;i<field.length;i++){let c=field.charCodeAt(i);bytes.push(c&255,c>>8)}
+  else for(const byte of data)bytes.push(byte)
+ }
+ return Uint8Array.from(bytes)
+}
+function unpack(bytes,wide){
+ const preset=bytes[0],fields=[]
+ const decoder=new TextDecoder(wide?'utf-16le':'utf-8',{fatal:true,ignoreBOM:true})
+ let pos=1
+ while(pos<bytes.length){
+  let len=0,shift=0,n
+  do{
+   if(pos>=bytes.length||shift>21)throw Error()
+   n=bytes[pos++];len+=(n&127)<<shift;shift+=7
+  }while(n&128)
+  if(pos+len>bytes.length||fields.length>=20)throw Error()
+  fields.push(decoder.decode(bytes.subarray(pos,pos+len)));pos+=len
+ }
+ if(fields.length<3||preset>=225)throw Error()
+ const [to,from,body,title='',bubble='']=fields
+ return {to,from,body,title,bubble,mode:preset%3,motion:Math.floor(preset/3)%3,
+ pair:Math.floor(preset/9)%5,scene:Math.floor(preset/45),
+ boxes:all.map(i=>({title:fields[5+3*i]||'',body:fields[6+3*i]||'',photo:fields[7+3*i]||''}))}
+}
+async function transformBytes(data,stream){
+ return new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(stream)).arrayBuffer())
+}
+function checksum(bytes){
+ let c=65535
+ for(const b of bytes){
+  c^=b
+  for(let bit=0;bit<8;bit++)c=c&1?(c>>>1)^40961:c>>>1
+ }
+ return c
+}
+async function compact(v){
+ const utf=pack(v,false)
+ const choices=[utf]
+ if(!v.boxes.some(g=>g.photo.startsWith('data:')))choices.push(pack(v,true))
+ let best=utf,flag=0
+ for(const [i,bytes] of choices.entries()){
+  if(bytes.length<best.length){best=bytes;flag=i}
+  if(bytes.length<26)continue
+  try{
+   const compressed=await transformBytes(bytes,new CompressionStream('deflate'))
+   if(compressed.length<best.length){best=compressed;flag=i+2}
+  }catch{/* Older browsers can send uncompressed messages. */}
+ }
+ const crc=checksum(best)
+ let raw=String.fromCharCode(flag,crc&255,crc>>8)
+ for(let i=0;i<best.length;i+=8192)raw+=String.fromCharCode(...best.subarray(i,i+8192))
+ return '#~'+btoa(raw).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
+}
+async function readMail(hash){
+ const legacy=hash.startsWith('#snowmail=')
+ const raw=Uint8Array.from(atob(hash.slice(legacy?10:2).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
+ if(legacy)return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+ const flag=raw[0],bytes=raw.subarray(3)
+ if(flag>3||checksum(bytes)!==(raw[1]|raw[2]<<8))throw Error()
+ return unpack(flag&2?await transformBytes(bytes,new DecompressionStream('deflate')):bytes,flag&1)
+}
 async function share(){
-if(!validateMail())return
-const snapshot=JSON.stringify(d),button=$('share')
-
-let data=await new Response(new Blob([JSON.stringify(d)]).stream().pipeThrough(new CompressionStream('gzip'))).blob()
-let fr=new FileReader();fr.onload=async()=>{if(!button.isConnected||snapshot!==JSON.stringify(d))return;let url=location.href.split('#')[0]+'#snowmail='+fr.result.split(',')[1].replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
-let n=$('link');n.hidden=false;n.value=url;n.select();let copied=false;try{await navigator.clipboard.writeText(url);copied=true}catch{copied=document.execCommand('copy')}
-toast((copied?'链接已复制':'请手动复制链接')+(location.protocol==='file:'?' · 对外分享需先托管网站':url.length>8000?' · 长链接可能被截断，建议改用图片网址':''))};fr.readAsDataURL(data)
+ if(!validateMail())return
+ const snapshot=JSON.stringify(d),button=$('share')
+ const hash=await compact(d)
+ if(!button.isConnected||snapshot!==JSON.stringify(d))return
+ const url=location.href.split(/[?#]/)[0]+hash
+ const n=$('link')
+ n.hidden=false;n.value=url;n.select()
+ $('missing').textContent='链接共 '+url.length+' 个字符'+(url.length>1500?'，聊天软件可能截断。'+(d.boxes.some(g=>g.photo.startsWith('data:'))?'可将本地照片改为图片网址。':'请确认复制完整。'):'')
+ let copied=false
+ try{await navigator.clipboard.writeText(url);copied=true}catch{copied=document.execCommand('copy')}
+ toast((copied?'链接已复制':'请手动复制链接')+(location.protocol==='file:'?' · 对外分享需先托管网站':''))
 }
 async function init(){
-try{if(location.hash.startsWith('#snowmail=')){
-let raw=Uint8Array.from(atob(location.hash.slice(10).replaceAll('-','+').replaceAll('_','/')),c=>c.charCodeAt(0))
-let v=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
+try{if(location.hash.startsWith('#snowmail=')||location.hash.startsWith('#~')){
+let v=await readMail(location.hash)
 if(![v.mode,v.motion].every(n=>[0,1,2].includes(n))||![v.scene,v.pair].every(n=>all.includes(n))||!Array.isArray(v.boxes)||v.boxes.length!==5||![v,...v.boxes].every((o,i)=>o&&Object.keys(i?d.boxes[0]:d).every(k=>typeof o[k]===typeof (i?d.boxes[0]:d)[k])))throw Error()
 d=v;external=read=true
 }else d=JSON.parse(localStorage.getItem('snow98'))||d
