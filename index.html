@@ -570,7 +570,7 @@ main.received26 #recipientActions #makeNew{background:linear-gradient(#fffdfa,#f
 <button class="close" onclick="sharing.close()" aria-label="关闭">×</button>
 <h2>寄出这场雪</h2><p id="explain33"></p>
 <input id="shareURL" readonly aria-label="专属分享链接">
-<div class="actions"><button id="copyLink">复制链接</button><button id="tryGift">预览礼物</button></div>
+<div class="actions"><button id="copyLink">复制链接</button><button id="retryPhoto35" type="button" hidden>重试生成完整链接</button><button id="tryGift">预览礼物</button></div>
 <div id="shareResult" role="status" class="note"></div>
 <div class="line33">其他保存方式</div>
 <div id="exports33">
@@ -1297,12 +1297,12 @@ function editor(){
   processing=true;next.disabled=previous.disabled=randomMode.disabled=personalMode.disabled=true;giftError.textContent='正在整理贴纸…';
   try{
    if(!['image/png','image/jpeg','image/webp'].includes(file.type)||file.size>16*1024*1024)throw Error('请选择 16 MB 以内的 PNG、JPG 或 WebP 图片');
-   const image=await createImageBitmap(file);let scale=Math.min(1,880/Math.max(image.width,image.height)),src='';
+   const image=await createImageBitmap(file);let scale=Math.min(1,640/Math.max(image.width,image.height)),src='';
    for(let n=0;n<6;n++){
     let pic=surface(Math.max(1,Math.round(image.width*scale)),Math.max(1,Math.round(image.height*scale)));pic.getContext('2d').drawImage(image,0,0,pic.width,pic.height);
-    src=pic.toDataURL('image/webp',.82-n*.04);if(src.length<=135000)break;scale*=.74
+    src=pic.toDataURL('image/webp',.76-n*.055);if(src.length<=68000)break;scale*=.72
    }
-   image.close();if(!validPic(src))throw Error('图片太大，请换一张更小的图');
+   image.close();if(!validPic(src)||src.length>68000)throw Error('图片压缩未完成，请换一张更小的 PNG、JPG 或 WebP 图片');
    items[chosen].image=src;render()
   }catch(err){giftError.textContent=err.name==='Error'?err.message:'没能读出图片，请换一张试试'}
   finally{processing=false;next.disabled=previous.disabled=randomMode.disabled=personalMode.disabled=false}
@@ -1315,7 +1315,7 @@ function showCard(i){
  ticket.style.setProperty('--wash',paper[i]);
  ticketTitle.textContent='给 '+(draft.to||'你')+(customPack&&item.text.trim()&&item.text!=='这份礼物里有一张照片 ♡'?' 的礼物':' 的土味情话');
  ticketBy.textContent='♡  '+(draft.from||'圣诞小人')+'  ♡';
- const suffix=(Math.abs(photoMask33)&(1<<i))?(photoMask33>0?'照片加载中…':'照片暂时没有加载，请换网络再试。'):'';
+ const suffix=(Math.abs(photoMask33)&(1<<i))?(photoMask33>0?'照片加载中…':photoIssue35==='missing'?'这条旧分享链接未包含照片。请让送礼人重新生成完整链接，或发来 TXT 祝福文件。':'照片读取失败，请重新打开完整链接或请送礼人发来 TXT 祝福文件。'):'';
  ticketWords.textContent=[item.text,suffix].filter(Boolean).join('\n');ticketWords.hidden=!ticketWords.textContent;ticketWords.classList.toggle('isLong29',item.text.length>70);
  const illustration=()=>{stickerView.onerror=null;stickerView.classList.add('isIllustration29');stickerView.alt=boxNames[i]+'礼盒插画';stickerView.src=boxes[i].toDataURL()};
  stickerView.hidden=false;
@@ -1441,7 +1441,7 @@ function blessings20(){
 
 const params25=new URLSearchParams(location.search);
 function imported32(){try{return '#w='+(sessionStorage.getItem('snow32.'+params25.get('file'))||'')}catch{return '#w='}}
-const incoming25=window.snowCopy?.hash||(params25.has('file')?imported32():null)|| (params25.has('w')?'#w='+params25.get('w'):params25.has('card')?'#parcel='+params25.get('card'):params25.has('wish')?'#gift='+params25.get('wish'):location.hash.split('&')[0]);
+const incoming25=window.snowCopy?.hash||(params25.has('file')?imported32():null)|| (params25.has('s')?'#s='+params25.get('s'):params25.has('w')?'#w='+params25.get('w'):params25.has('card')?'#parcel='+params25.get('card'):params25.has('wish')?'#gift='+params25.get('wish'):location.hash.split('&')[0]);
 let direct=parseGift(incoming25);
 if(direct)draft=direct;
 const lookNames=['莓糖初雪','红丝绒之夜','冰蓝星愿','香槟雪舞','冬青花冠','圣诞来信','麋鹿暖冬','胡桃夹子','雪夜颂歌','极光初遇'];
@@ -1639,7 +1639,7 @@ next.onclick=async()=>{
  try{
  const lines=bubbles20.map(v=>v.trim()).filter(Boolean);
  const link=await cardLink(lines,customMode?items:null);
- customPack=customMode?items.map(x=>({...x})):null;created=true;key=messageKey(link?'#w='+new URL(link).searchParams.get('w'):'#w='+backup32);wishes=lines.slice();pick=-1;messageText.value="";placeWords();applyGift();studio.close();display31(link);linkNote();sharing.showModal()
+ customPack=customMode?items.map(x=>({...x})):null;created=true;key=messageKey(link?linkSignature25(link):'#w='+backup32);wishes=lines.slice();pick=-1;messageText.value="";placeWords();applyGift();studio.close();display31(link);linkNote();sharing.showModal()
  }catch{let msg=document.getElementById('saveError')||document.createElement('p');msg.id='saveError';msg.textContent='暂时没能保存，内容还在，请检查网络后重试。';panel.append(msg)}
  finally{next.disabled=previous.disabled=false;next.textContent='生成礼物 ♡'}
 };
@@ -1673,7 +1673,7 @@ function stillCard24(photo){
  if(customPack)customPack.forEach((v,i)=>fold('🎁  '+boxNames[i],v.text,v.image));
  if(wishes.length)fold('✧  树边的祝福',wishes.join('\n'));
  const dest=new URL(full31||location.href);
- if(full31&&dest.origin===location.origin&&dest.protocol==='https:'&&(/^#(gift|parcel)=/.test(dest.hash)||dest.searchParams.has('open')||dest.searchParams.has('w')))item('a','打开互动版 ♡',row+';text-decoration:none;text-align:center;background:#ad3863;color:white').href=dest.href;
+ if(full31&&dest.origin===location.origin&&dest.protocol==='https:'&&(/^#(gift|parcel)=/.test(dest.hash)||dest.searchParams.has('open')||dest.searchParams.has('w')||dest.searchParams.has('s')))item('a','打开互动版 ♡',row+';text-decoration:none;text-align:center;background:#ad3863;color:white').href=dest.href;
  item('div','这是静态贺卡。若微信无法互动，请用浏览器打开分享链接。','font-size:13px;max-width:370px;margin:14px auto;color:white');
  return box.outerHTML
 }
@@ -1746,48 +1746,44 @@ async function compact33(lines,pack){
  }
  return type+pack64(crypto.getRandomValues(new Uint8Array(9)))+check31(bytes)+bulk64(bytes)
 }
-let full31='',backup32='',photoState33='',photoMask33=0,photoTask33=Promise.resolve();
+let full31='',backup32='',photoState33='',photoMask33=0,photoTask33=Promise.resolve(),photoIssue35='';
 const linkLimit33=1500;
 async function cardLink(lines,pack){
  if(lines.length>300)throw Error('limit');
- const base=(window.snowCopy?.site||location.origin+location.pathname)+'?w=';
+ const site=window.snowCopy?.site||location.origin+location.pathname;
  const mask=pack?.reduce((m,x,i)=>m|(x.image?1<<i:0),0)||0;
  photoState33='';
+ // Keep the complete local backup even if the network is unavailable.
  backup32=await compact33(lines,pack);
- if(base.length+backup32.length<=linkLimit33)return base+backup32;
+ const direct=site+'?w='+backup32;
+ if(direct.length<=linkLimit33){photoState33=mask?'inline':'';return direct}
  if(!mask)return '';
- const plain=pack.map(x=>({text:x.text.trim()?x.text:'这份礼物里有一张照片 ♡',image:''}));
- const text=base+await compact33(lines,plain)+'&p='+mask.toString(36);
- if(text.length>linkLimit33)return '';
- photoState33='text';
- // The fragment is optional. The whole letter and the scene still open if WeChat drops it.
- if(text.length+81<=linkLimit33){
-  try{
-   const body=JSON.stringify(pack.map(x=>x.image));
-   const tail=await seal32('',body);
-   const link=text+'#i='+mask.toString(36)+'.'+tail;
-   if(link.length<=linkLimit33){photoState33='attached';return link}
-  }catch{}
- }
- return text
+ // Do not silently generate a text-only link. Store the whole encrypted gift
+ // and return a short query link, which survives messengers stripping fragments.
+ try{
+  const sealed=await seal32('',backup32);
+  const link=site+'?s='+sealed;
+  if(link.length>linkLimit33)throw Error('link limit');
+  photoState33='attached';return link
+ }catch{photoState33='failed';return ''}
 }
 async function photos33(){
  const m=/^#i=([a-v0-9])\.([a-f0-9]{32})\.([\w-]{43})$/.exec(location.hash.split('&')[0]);
  if(!customPack)return;
- if(!m){photoMask33=-(parseInt(params25.get('p')||'0',36)||0);return}
+ if(!m){photoMask33=-(parseInt(params25.get('p')||'0',36)||0);photoIssue35=photoMask33?'missing':'';return}
  const pack=customPack;
- photoMask33=parseInt(m[1],36);
+ photoMask33=parseInt(m[1],36);photoIssue35='';
  try{
   const images=JSON.parse(await read32(m[2],un64(m[3])));
   if(pack!==customPack||!Array.isArray(images)||images.length!==5||!images.every(x=>x===''||validPic(x)))throw Error('bad photos');
   images.forEach((src,i)=>{pack[i].image=src;if(src&&pack[i].text==='这份礼物里有一张照片 ♡')pack[i].text=''});
   photoMask33=0
- }catch{photoMask33=-photoMask33}
+ }catch{photoMask33=-photoMask33;photoIssue35='network'}
  if(ticket.open&&currentCard>=0)showCard(currentCard)
 }
 const vault32='https://wishing-snow-gifts-1225.renren849.chatgpt.site/api/presents';
 async function request32(path='',body){
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),body?5500:4000);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),body?24000:15000);
  try{
   const res=await fetch(vault32+path,{signal:controller.signal,credentials:'omit',referrerPolicy:'no-referrer',cache:'no-store',redirect:'error',
    ...(body?{method:'POST',body,headers:{'Content-Type':'application/octet-stream','X-Christmas-Gift':'1'}}:{})});
@@ -1808,7 +1804,7 @@ async function seal32(base,token){
  const encoded=new TextEncoder().encode(token);
  if(encoded.length>2499972)throw Error('size');
  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},aes,encoded);
- const id=await request32('',new Blob([iv,data],{type:'application/octet-stream'}));
+ const id=(await request32('',new Blob([iv,data],{type:'application/octet-stream'}))).trim();
  if(await read32(id,secret)!==token)throw Error('verification');
  return id+'.'+pack64(secret)
 }
@@ -1842,7 +1838,7 @@ document.getElementById('parcelFile32').onclick=()=>{
 };
 function display31(link){
  full31=link;shareURL.hidden=!link;shareURL.value=link;
- copyLink.hidden=!link;copyLink.textContent=photoState33==='text'?'复制文字版链接':'复制链接';
+ copyLink.hidden=!link;copyLink.textContent='复制完整链接';document.getElementById('retryPhoto35').hidden=photoState33!=='failed';
  parcelFile32.hidden=!backup32
 }
 /* fflate 0.8.2
@@ -1902,14 +1898,14 @@ async function load31(token){
  if(!parsed)throw Error('invalid card');
  direct=draft=parsed;if(!savedHere)wishes=cardWords.slice()
 }
-function linkSignature25(u){let p=new URL(u).searchParams;return p.has('receive')?'#w='+backup32:p.has('w')?'#w='+p.get('w'):p.has('card')?'#parcel='+p.get('card'):'#gift='+p.get('wish')}
+function linkSignature25(u){let p=new URL(u).searchParams;return p.has('receive')?'#w='+backup32:p.has('s')?'#s='+p.get('s'):p.has('w')?'#w='+p.get('w'):p.has('card')?'#parcel='+p.get('card'):'#gift='+p.get('wish')}
 function rememberAddress25(){
  if(window.snowCopy)return;
  if(!full31||full31.length>1550)return;try{history.replaceState(null,'',full31)}catch{}
 }
 function linkNote(){
  if(full31)rememberAddress25();
- explain33.textContent=!full31?'内容超过链接上限，请减少一些文字再生成，或在下方保存完整礼物。':photoState33==='text'?'照片未附上。链接包含信、气泡和礼盒文字。要一起发送照片，请保存离线版或 TXT 版。':photoState33==='attached'?'复制链接发给对方即可。照片单独加载，网络不通时仍能读到文字。':'复制链接发给对方，点开就能拆礼物。无需下载文件。';
+ explain33.textContent=photoState33==='failed'?'照片未能上传并验证成功，因此没有生成不完整的链接。礼物仍保留在本页，可以重试生成，或先保存完整的 TXT / 离线版发送。':!full31?'内容超过链接上限，请减少一些文字再生成，或在下方保存完整礼物。':photoState33==='attached'?'照片已附上，完整礼物已加密上传并回读验证。用短链接直接发给对方即可；如收件端网络不通，也可以发送 TXT 版。':photoState33==='inline'?'照片已包含在完整链接中，复制链接发给对方即可。':'复制链接发给对方，点开就能拆礼物。无需下载文件。';
  shareResult.textContent=full31?'请先试开，再关闭本页。':'';
  saveCard.hidden=!!window.snowCopy
 }
@@ -1921,6 +1917,13 @@ async function reshare(){
  }catch{storageNote.textContent=wishes.length>300?'单次最多分享 300 条祝福':'暂时无法生成链接，请重试'}
  finally{shareWords.disabled=false;shareWords.textContent='分享当前祝福 ♡'}
 }
+document.getElementById('retryPhoto35').onclick=async()=>{
+ const retry=document.getElementById('retryPhoto35');if(retry.disabled)return;
+ retry.disabled=true;retry.textContent='正在验证照片…';
+ try{let fresh=await cardLink(wishes,customPack);display31(fresh);if(fresh)key=messageKey(linkSignature25(fresh));linkNote()}
+ catch{shareResult.textContent='暂时没能生成完整链接，请稍后再试或保存 TXT 版。'}
+ finally{retry.disabled=false;retry.textContent='重试生成完整链接'}
+};
 shareWords.onclick=reshare;
 makeNew.onclick=()=>{if(created&&phase)reshare();else if(created){revise.hidden=false;sharing.showModal()}else restart()};
 newFromLetter.onclick=()=>{letter.close();makeNew.click()};
