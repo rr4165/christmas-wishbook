@@ -102,7 +102,7 @@ $('save').onclick=()=>{
  if(/MicroMessenger|iPhone|iPad|Android/i.test(navigator.userAgent)){
   $('png').src=src;$('png').parentElement.showModal();return
  }
- const a=document.createElement('a');a.href=src;a.download='Snowmail-2027.png';a.click()
+ const dl=document.createElement('a');dl.href=src;dl.download='Snowmail-2027.png';dl.click()
 }
 $('done').onclick=()=>$('png').parentElement.close()
 $('share').onclick=async()=>{
