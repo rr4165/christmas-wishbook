@@ -28,7 +28,7 @@ async function show(){
  if(loading)return
  loading=true;const ticket=turn
  try{
-  const [img]=await Promise.all([image(data.photo),document.fonts.load('24px Hand'),document.fonts.load('20px Pixel')])
+  const [img]=await Promise.all([image(data.photo),document.fonts.load('20px Dot').catch(()=>{}),scene.decode?.().catch(()=>{}),document.fonts.load('20px Pixel')])
   if(ticket!==turn)return
   $('letter').classList.add('opening');envelope(true)
   await new Promise(r=>setTimeout(r,reduced?0:830))
@@ -42,7 +42,7 @@ function draw(){
  $('sticker').hidden=!data.gif
  if(data.gif){
   const a=$('card'),el=$('sticker'),m=innerWidth<700,scale=a.clientWidth/(m?380:900)
-  stamp=m?[254,212,115]:[226,a.clientHeight/scale/2-3,144]
+  stamp=m?[262,230,108]:[232,a.clientHeight/scale/2+13,121]
   el.style.cssText='left:'+(a.offsetLeft+stamp[0]*scale)+'px;top:'+(a.offsetTop+stamp[1]*scale)+'px;width:'+stamp[2]*scale+'px'
   if(el.getAttribute('src')!==data.gif)el.src=data.gif
  }
