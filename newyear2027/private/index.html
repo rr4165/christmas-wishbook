@@ -32,9 +32,12 @@
 <section id="read" hidden><canvas id="card" role="img"></canvas><img id="sticker" hidden alt=""></section>
 <div id="tools" class="actions" hidden><button id="again">返回信封</button><button id="edit">返回编辑</button><button id="save">保存贺卡图片</button><button id="share" class="gold">复制分享链接</button></div>
 <div role="status" id="note" hidden></div>
-<input id="link" readonly hidden aria-label="分享链接">
+<form hidden id="recovery" style="display:flex;gap:6px;padding:8px 2px">
+<input id="paste" aria-label="完整链接或收信码" type="text" placeholder="完整链接或收信码" autocomplete="off" autocapitalize="off" spellcheck="false" style="min-width:0;margin:0">
+<button style="white-space:nowrap">收信</button></form>
+<input id="link"  readonly hidden aria-label="分享链接">
 <footer><strong id="status">1 NEW MESSAGE</strong><time><i></i> 00:00 &nbsp; 2027/01/01</time></footer>
 </main>
 <button id="restore" hidden><svg><use href="#mail"/></svg> SNOWMAIL 98</button>
 <dialog><button id="done">关闭</button> 长按图片保存<img id="png" alt="新年贺卡"></dialog>
-<script src="vault.js"></script><script src="art.js?v=47"></script><script src="music.js?v=48"></script><script src="app.js?v=48"></script></body></html>
+<script src="vault.js"></script><script src="art.js?v=47"></script><script src="music.js?v=48"></script><script src="app.js?v=49"></script></body></html>

@@ -28,7 +28,11 @@ async function show(){
  if(loading)return
  loading=true;const ticket=turn
  try{
-  const [img]=await Promise.all([image(data.photo),document.fonts.load('20px Dot').catch(()=>{}),scene.decode?.().catch(()=>{}),document.fonts.load('20px Pixel')])
+  const assets=Promise.all([
+   document.fonts.load('20px Dot'),document.fonts.load('20px Pixel'),
+   scene.decode ? scene.decode() : Promise.resolve()
+  ].map(p=>p.catch(()=>{})))
+  const [img]=await Promise.all([image(data.photo),Promise.race([assets,new Promise(r=>setTimeout(r,1500))])])
   if(ticket!==turn)return
   $('letter').classList.add('opening');envelope(true)
   await new Promise(r=>setTimeout(r,reduced?0:830))
@@ -119,23 +123,52 @@ $('share').onclick=async()=>{
   catch{$('link').select();note('长按复制下方链接，仅发给收件人。')}
  }catch{if(ticket===turn)note('加密存储未验证成功，请重试或保存 PNG。')}finally{button.disabled=false}
 }
+const recovery=$('recovery')
+if(recovery){
+ recovery.onsubmit=e=>{
+  e.preventDefault()
+  const value=$('paste').value.trim()
+  const match=value.match(/(?:^|#s=|[?&]s=)([a-f0-9]{32}\.[a-zA-Z0-9_-]{43})(?![a-zA-Z0-9_-])/)
+  if(!match){note('没有找到完整的收信码，请从原消息复制整条链接。');return}
+  location.hash='s='+match[1]
+  location.reload()
+ }
+}
 async function boot(){
  view('home')
  if(!privatePage&&!key&&!params.has('s'))return
  loading=true;$('open').disabled=$('letter').disabled=true;$('make').hidden=true
+ if(recovery)recovery.hidden=true
+ const valid=/^[a-f0-9]{32}\.[\w-]{43}$/.test(key)
+ $('open').textContent='正在收信…'
+ let stage='network'
  try{
   const m=/^([a-f0-9]{32})\.([\w-]{43})$/.exec(key)
   if(!m)throw Error()
   $('status').textContent='RECEIVING...'
-  const obj=JSON.parse(await read32(m[1],un64(m[2])))
+  const payload=await read32(m[1],un64(m[2]))
+  stage='content'
+  const obj=JSON.parse(payload)
   if(![obj.to,obj.from,obj.msg].every(v=>typeof v==='string'&&v.length<=900)||![obj.photo,obj.gif].every(v=>!v||/^data:image\/(jpeg|png|gif|webp);base64,/.test(v)))throw Error()
   data=obj
-  if(recipient&&obj.music&&typeof installMusic==="function")installMusic(()=>readMusic(obj.music))
+  if(recipient&&obj.music&&typeof installMusic==="function"){try{installMusic(()=>readMusic(obj.music))}catch{ /* Keep mail readable without audio. */ }}
   if(!recipient){
    for(const k of ['to','from','msg'])$(k).value=data[k]
    $('msg').oninput();setPhoto(await image(data.photo));extra={gif:data.gif,music:data.music};view('editor')
   }
+  $('open').textContent='拆开信封'
+  $('open').onclick=$('letter').onclick=()=>{if(!loading)show()}
   loading=false;$('open').disabled=$('letter').disabled=false;$('status').textContent=recipient?'1 NEW MESSAGE':'DRAFT'
- }catch{$('status').textContent='LOCKED';note('请使用完整的私人链接打开。若加载失败，请检查网络后刷新。')}
+ }catch(error){
+  $('status').textContent=valid?'RETRY':'LINK INCOMPLETE'
+  $('open').disabled=$('letter').disabled=false
+  $('open').textContent=valid?'重新收信':'粘贴链接'
+  if(recovery)recovery.hidden=false
+  $('open').onclick=$('letter').onclick=()=>valid||!recovery?boot():$('paste').focus()
+  if(!valid)note('链接不完整。请粘贴原消息中的完整链接或收信码。')
+  else if(!window.crypto||!crypto.subtle)note('此浏览器不支持解密，请用系统浏览器打开完整链接。')
+  else if(stage==='content'||error.name==='OperationError')note('信件无法解密，请核对完整链接或请寄件人重发。')
+  else note('未能从存储服务取回信件。请切换网络后重试，或用系统浏览器打开完整链接。')
+ }
 }
 boot()
