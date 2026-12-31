@@ -130,9 +130,10 @@ async function boot(){
   const obj=JSON.parse(await read32(m[1],un64(m[2])))
   if(![obj.to,obj.from,obj.msg].every(v=>typeof v==='string'&&v.length<=900)||![obj.photo,obj.gif].every(v=>!v||/^data:image\/(jpeg|png|gif|webp);base64,/.test(v)))throw Error()
   data=obj
+  if(recipient&&obj.music&&typeof installMusic==="function")installMusic(()=>readMusic(obj.music))
   if(!recipient){
    for(const k of ['to','from','msg'])$(k).value=data[k]
-   $('msg').oninput();setPhoto(await image(data.photo));extra={gif:data.gif};view('editor')
+   $('msg').oninput();setPhoto(await image(data.photo));extra={gif:data.gif,music:data.music};view('editor')
   }
   loading=false;$('open').disabled=$('letter').disabled=false;$('status').textContent=recipient?'1 NEW MESSAGE':'DRAFT'
  }catch{$('status').textContent='LOCKED';note('请使用完整的私人链接打开。若加载失败，请检查网络后刷新。')}
